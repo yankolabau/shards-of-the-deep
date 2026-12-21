@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 
-const PUB = path.join(__dirname, 'public');
+// Файлы игры берутся из папки public, а если её нет — прямо из корня репозитория.
+const PUB = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
+const HIDDEN = new Set(['server.js', 'package.json', 'package-lock.json', 'README.md', 'download', '.gitignore']);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 const server = http.createServer((req, res) => {
@@ -12,6 +14,7 @@ const server = http.createServer((req, res) => {
   if (p === '/') p = '/index.html';
   if (p === '/health') { res.writeHead(200); return res.end('ok'); }
   const file = path.join(PUB, path.normalize(p));
+  if (HIDDEN.has(path.basename(file)) || file.includes(path.sep + 'node_modules') || file.includes(path.sep + '.git')) { res.writeHead(404); return res.end('Not found'); }
   if (!file.startsWith(PUB)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
