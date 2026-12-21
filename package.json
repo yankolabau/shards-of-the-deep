@@ -1,0 +1,9 @@
+{
+  "name": "oskolki-glubin",
+  "version": "1.0.0",
+  "description": "Shards of the Deep — game and co-op server",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
