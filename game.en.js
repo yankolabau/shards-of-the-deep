@@ -858,9 +858,9 @@ function joyA(c,x,y,R,dx,dy,a,b){const s=R*32/15,k=s*.42;c.save();c.globalAlpha=
 /* нажатие видно на рисунке, сама кнопка не сжимается. У каждого пальца своя кнопка */
 const HPR=new Map();$('hud').addEventListener('pointerdown',e=>{const b=e.target.closest('.k-atk,.k-dash,.k-sk');if(!b)return;HPR.set(e.pointerId,b);b.classList.add('pr')},{capture:true});
 {const off=e=>{const b=HPR.get(e.pointerId);if(!b)return;HPR.delete(e.pointerId);if(![...HPR.values()].includes(b))b.classList.remove('pr')};for(const t of['pointerup','pointercancel'])addEventListener(t,off,{capture:true});addEventListener('blur',()=>{for(const b of HPR.values())b.classList.remove('pr');HPR.clear()})}
-function size(){dpr=Math.min(devicePixelRatio||1,2);let iw=innerWidth,ih=innerHeight;const A=$('app').style;SA=safeA();
+let MWH=[innerWidth,innerHeight];function size(){dpr=Math.min(devicePixelRatio||1,2);let iw=innerWidth,ih=innerHeight;const A=$('app').style;SA=safeA();
  const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;if(app&&screen.width&&screen.height){const lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height);if(ih>iw){iw=Math.max(iw,lo);ih=Math.max(ih,hi)}else{iw=Math.max(iw,hi);ih=Math.max(ih,lo)}}
- turn=ih>iw&&matchMedia('(pointer:coarse)').matches;TW=iw;
+ MWH=[iw,ih];turn=ih>iw&&matchMedia('(pointer:coarse)').matches;TW=iw;
  if(turn){vw=Math.round(ih-SA.t-SA.b);vh=Math.round(iw-SA.l-SA.r);TT=SA.t;TL=0;A.left=A.top='0';A.transform=`translate(${iw-SA.r}px,${SA.t}px) rotate(90deg)`;TW=iw-SA.r}else{vw=Math.round(iw-SA.l-SA.r);const ah=ih-SA.t-SA.b;vh=Math.min(ah,Math.max(320,Math.round(vw*.7)));TL=SA.l;TT=Math.round(SA.t+(ah-vh)/2);A.left=TL+'px';A.top=TT+'px';A.transform='none'}A.width=vw+'px';A.height=vh+'px';cv.width=vw*dpr;cv.height=vh*dpr;sc=clamp(Math.min(vw/740,vh/410),.6,2.4);cache=null;place($('hud'));if(!$('edit').hidden)edUI();
  vig=document.createElement('canvas');vig.width=vig.height=128;const q=vig.getContext('2d'),g=q.createRadialGradient(64,64,34,64,64,90);g.addColorStop(0,'#12080c00');g.addColorStop(1,'#12080cb0');q.fillStyle=g;q.fillRect(0,0,128,128);if(mode==='menu')drawScene()}
 const toWorld=(x,y)=>[(x-vw/2)/sc+cam[0],(y-vh/2)/sc+cam[1]];
@@ -1678,8 +1678,93 @@ function drawMap(){if(G.moba)return miniMoba();const q=$('map').getContext('2d')
  R.forEach((r,i)=>{for(const j of Object.values(r.d))if(r.seen){q.strokeStyle='#8a6f66';q.lineWidth=6;q.beginPath();q.moveTo(ox+r.x*s,oy+r.y*s);q.lineTo(ox+R[j].x*s,oy+R[j].y*s);q.stroke()}});
  R.forEach((r,i)=>{if(!vis(i))return;const x=ox+r.x*s,y=oy+r.y*s,w=s*.68;q.fillStyle=i===G.cur?'#f6e8cd':r.t==='boss'?'#e23a3f':r.t==='shop'?'#f5bb3a':r.t==='chest'?'#4fa3a8':r.ok&&r.seen?'#a8887c':'#5d444a';q.beginPath();q.roundRect(x-w/2,y-w*.38,w,w*.76,5);q.fill();if(i===G.cur&&r.t!=='start'){q.fillStyle={boss:'#e23a3f',shop:'#f5bb3a',chest:'#4fa3a8'}[r.t]||'#5d444a';el(q,x,y,5);q.fill()}})}
 const MSC={bran:['#ffb347','#7a2e1a','#2a1022'],mira:['#b98cff','#3a2470','#140f2a'],grox:['#ff4a3a','#6a0f18','#1a0a0e'],gurt:['#9fe05a','#2f4a1a','#0f1a0a']};let scT0=0,scRaf=0,EMB=[];
-function drawScene(){cancelAnimationFrame(scRaf);scT0=performance.now();EMB=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),v:.03+Math.random()*.07,r:1+Math.random()*2.6,p:Math.random()*6}));$('mhn').textContent=HEROES[SELH].name;const f=t=>{if($('menu').hidden)return;sceneF(t);scRaf=requestAnimationFrame(f)};scRaf=requestAnimationFrame(f)}
-function sceneF(now){const s=$('scene'),w=s.clientWidth,h=s.clientHeight;if(!w)return;if(s.width!==Math.round(w*dpr)||s.height!==Math.round(h*dpr)){s.width=w*dpr;s.height=h*dpr}const q=s.getContext('2d');q.setTransform(dpr,0,0,dpr,0,0);q.lineJoin='round';const T=(now-scT0)/1000,[c1,c2,c3]=MSC[SELH],cx=w/2,gy=h-142,k=Math.min(h/360,w/640);
+/* ===== Стартовое меню A «Катакомбы». Только экран #menu: игру, её случайные числа и сеть не читает и не меняет ===== */
+/* Герой меню: тот, кем последним начали игру. Пролистывание списка героев (SELH) его не меняет. Закрытый или неизвестный герой заменяется Браном */
+let LASTH='';try{LASTH=localStorage.getItem('odg-last')||'';if(!HEROES[LASTH]){const r=loadRun();LASTH=r?r.hero:SELH;localStorage.setItem('odg-last',LASTH)}}catch{if(!HEROES[LASTH])LASTH=SELH}
+const mHero=()=>HEROES[LASTH]&&isUnl(LASTH)?LASTH:'bran',mPlayed=h=>{if(!HEROES[h])return;LASTH=h;try{localStorage.setItem('odg-last',h)}catch{}};
+/* Рисунки. Пока они грузятся, меню не мигает прежним видом; если какого-то нет, остаётся прежнее меню */
+const MA={n:0,on:0,f:[['mbg','bg'],['mlogo','logo'],['mplay','play'],['mcont','cont'],['mutil','util']]};
+{const D=document.documentElement,off=()=>D.classList.remove('menuw');D.classList.add('menuw');setTimeout(off,2500);
+for(const[k,n]of MA.f)artLoad(k,'art-menu-'+n+'-1.webp',()=>{if(++MA.n<5)return;const u=k=>`url("${ART[k].src}")`,s=document.createElement('style');
+ s.textContent=`.menua #scene{background-image:${u('mbg')}}.menua #mt{background-image:${u('mlogo')}}.menua #mgo #play{border-image-source:${u('mplay')}}.menua #mgo #cont{border-image-source:${u('mcont')}}.menua #mmeta,.menua #mlcur{border-image-source:${u('mutil')}}`;
+ document.body.append(s);D.classList.add('menua');MA.on=1;off();if(mode==='menu')drawScene()})}
+$('mlcur').dataset.c=window.LANG.toUpperCase();
+/* Раскладка. Фон закрывает весь экран вместе с полями у выреза, кнопки остаются в безопасной зоне. Середина площадки на рисунке: .5 по ширине, .665 по высоте */
+const ML={w:0,h:0,s:1,x:0,y:0};
+function menuLay(){const s=$('scene').style;if(!MA.on)return;const[iw,ih]=MWH,I=turn?[TT,iw-TW,ih-TT-vw,TW-vh]:[TL,TT,iw-TL-vw,ih-TT-vh],[l,t,r,b]=I.map(v=>Math.max(0,v)),w=vw+l+r,h=vh+t+b,k=Math.max(w/1914,h/822);
+ s.left=-l+'px';s.top=-t+'px';s.width=w+'px';s.height=h+'px';ML.w=w;ML.h=h;ML.s=k;ML.x=l+vw/2-957*k;if(ML.x>0||ML.x<w-1914*k)ML.x=(w-1914*k)/2;ML.y=clamp(h*.665-822*.665*k,h-822*k,0);
+ s.backgroundSize=`${1914*k}px ${822*k}px`;s.backgroundPosition=`${ML.x}px ${ML.y}px`;$('menu').style.setProperty('--m',Math.min(h/390,vw/560).toFixed(4))}
+/* Поворот: MT.a угол от исходной стойки, MT.v скорость. Полный оборот примерно за 0,6 ширины экрана */
+const MT={a:0,v:0,go:0,id:null,x:0,t:0,h:'',n:0,s:null},MTS={bran:{f:.62,o:.72,z:60,r:17},mira:{f:.77,o:.1,z:56,r:16},grox:{f:1.24,o:0,z:50,r:20},gurt:{f:1.2,o:0,z:57,r:22}};
+{const s=$('scene'),X=e=>loc(e)[0],end=e=>{if(e.pointerId!==MT.id)return;MT.id=null;s.classList.remove('drag');if(e.type!=='pointerup'||performance.now()-MT.t>90||CALM)MT.v=0;MT.v=clamp(MT.v,-9,9)};
+ s.addEventListener('pointerdown',e=>{if(!MA.on||MT.id!=null||e.button>0)return;MT.id=e.pointerId;MT.x=X(e);MT.t=performance.now();MT.v=MT.go=0;s.classList.add('drag');try{s.setPointerCapture(e.pointerId)}catch{}});
+ s.addEventListener('pointermove',e=>{if(e.pointerId!==MT.id)return;const x=X(e),n=performance.now(),d=-(x-MT.x)*TAU/clamp(ML.w*.6,300,900),q=Math.max(.004,(n-MT.t)/1000);MT.a+=d;MT.v+=(d/q-MT.v)*Math.min(1,q*22);MT.x=x;MT.t=n});
+ for(const t of['pointerup','pointercancel','lostpointercapture'])s.addEventListener(t,end);
+ $('mrl').onclick=()=>{MT.v=0;MT.go+=TAU/8};$('mrr').onclick=()=>{MT.v=0;MT.go-=TAU/8}}
+function menuTurn(dt){if(MT.id!=null){MT.go=0;return}if(MT.go){const d=MT.go*(1-Math.exp(-9*dt));MT.a+=d;MT.go-=d;if(Math.abs(MT.go)<.002){MT.a+=MT.go;MT.go=0}}if(MT.v){MT.a+=MT.v*dt;MT.v*=Math.exp(-3.4*dt);if(Math.abs(MT.v)<.03)MT.v=0}}
+/* Бран: та же модель и стойка, что в игре. Стойка не пересчитывается под ракурс, вся фигура поворачивается вокруг вертикали */
+function menuBran(q,a,dt,T){const R=MTS.bran.f;if(!manOk()){altH(q,{i:((Math.round((R+a)/(TAU/8))%8+8)%8)*30});return}
+ let s=MT.s;if(!s||s.h!=='bran'){const b=BMn.mk();BMn.tick(b,{},R,0);for(let i=0;i<30;i++)BMn.tick(b,{},R,1/60,0,[0,0]);s=MT.s={h:'bran',b,d:{...b}};s.d.rt=1.5}
+ const{b,d}=s,k=a,C=Math.cos(k),S=Math.sin(k),w=Math.sin(T*1.7),L=o=>({...o,x:o.x*C+o.z*S,z:o.z*C-o.x*S,ox:0,oz:0});
+ d.cur={...b.cur,up:b.cur.up+2.6*w,ln:b.cur.ln+.7*w,hp:b.cur.hp-1.1*w,be:b.cur.be+1.4*Math.sin(T*1.7-.7),re:b.cur.re+2*Math.sin(T*1.7-.5),hy:b.cur.hy+3*Math.sin(T*.53)};
+ d.spin=b.spin+k*180/Math.PI;d.leg={l:L(b.leg.l),r:L(b.leg.r)};d.rt+=Math.min(dt,.1);d.dirty=1;BMn.paint(q,d)}
+function menuMira(q,a,dt){const R=MTS.mira.f;if(!mirGL()){if(ART.miram)mirAltH(q,((Math.round((R+a)/(TAU/16))%16+16)%16)*28);return}
+ let s=MT.s;if(!s||s.h!=='mira'){const m=MIn.mk();MIn.tick(m,{},R,0);for(let i=0;i<30;i++)MIn.tick(m,{},R,1/60,0,[0,0]);s=MT.s={h:'mira',m,cv:null}}
+ MIn.tick(s.m,{},R,Math.min(dt,.1),0,[0,0],{});mirTry(()=>{const p=MIn.pose(s.m,{}),y=p.yaw;p.yaw=y-a;const i=MIn.render(BMn,p,{},mirZ(q),s.cv);p.yaw=y;s.cv=i.c;MIn.put(q,i);return 1})}
+/* Грох и Гурт в игре нарисованы плоскими и видны только сбоку. Здесь те же части и цвета расставлены вокруг вертикальной оси:
+   F вперёд, R вправо, y вниз. Дальние части рисуются первыми, лицо видно только спереди, оружие всегда в правой руке */
+function menuFlat(q,h,f,T){const C=Math.cos(f),S=Math.sin(f),P=(F,R,y)=>[F*C-R*S,y+(F*S+R*C)*.26],D=(F,R)=>F*S+R*C,A=[],add=(d,fn)=>A.push([d,fn]),br=Math.sin(T*1.6),ol=(q,f,w=3)=>{q.fillStyle=f;q.fill();q.lineWidth=w*.62;q.strokeStyle=INK;q.stroke()},
+ bl=(F,R,y,a,b,c,col,lw)=>{const p=P(F,R,y);el(q,p[0],p[1],Math.hypot(a*C,b*S),c);ol(q,col,lw)},
+ // точка на поверхности шара: u вправо от лица, v вверх; третье число: насколько повёрнута к зрителю
+ on=(c,r,u,v)=>{const n=[Math.cos(u)*Math.cos(v),Math.sin(u)*Math.cos(v),-Math.sin(v)],p=P(c[0]+r[0]*n[0],c[1]+r[1]*n[1],c[2]+r[2]*n[2]);return[p[0],p[1],n[0]*S+n[1]*C-n[2]*.2]},
+ // лоскут на поверхности: точки [u,v]; за краем шара точка скользит по кромке
+ patch=(c,r,L,fn)=>{let vis=0;const o=[];for(const[u,v]of L){let k=on(c,r,u,v);if(k[2]>0)vis=1;else{let t=u,g=bNm(Math.PI/2-f-u)*-1,b=k;for(let i=0;i<12&&b[2]<0;i++){t-=Math.sign(g)*.14;b=on(c,r,t,v)}k=b}o.push(k[0],k[1])}if(vis){pa(q,o);fn()}},
+ box=(F,R,y,w,hh,col,lw)=>{const p=P(F,R,y);q.beginPath();q.roundRect(p[0]-w/2,p[1],w,hh,3);ol(q,col,lw)},
+ limb=(a,b,w,col)=>{const p=P(...a),r=P(...b);q.lineCap='round';q.beginPath();q.moveTo(...p);q.lineTo(...r);q.lineWidth=w+3;q.strokeStyle=INK;q.stroke();q.lineWidth=w;q.strokeStyle=col;q.stroke();q.lineCap='butt'},
+ dot=(c,r,u,v,a,b,col,z=.12)=>{const k=on(c,r,u,v);if(k[2]<z)return;q.fillStyle=col;el(q,k[0],k[1],a*Math.min(1,.35+k[2]),b);q.fill()},
+ // ось оружия и поперечник клинка; вид с ребра остаётся тонкой полосой
+ blade=(o,ax,up)=>{const p=P(...o),z=P(0,0,0);return(x,y)=>{const e=P(ax[0]*x+up[0]*y,ax[1]*x+up[1]*y,ax[2]*x+up[2]*y);return[p[0]+e[0]-z[0],p[1]+e[1]-z[1]]}};
+ q.save();q.translate(0,12);const gs=h==='grox'?1.15:1.2;q.scale(gs,gs);q.translate(0,-12);q.lineJoin='round';
+ if(h==='grox'){const by=-.7*br,B=[-1,0,-4+by*.6],Br=[14,13,12],H=[7,0,-15+by],Hr=[9,9,8];
+  for(const s of[-1,1])add(D(s*1.5,s*5.5)-6,()=>box(s*1.5,s*5.5,4.2,8,10,'#5d6e62',2.5));
+  add(D(3,-13)+2,()=>limb([0,-12,-3+by],[5,-14,4+by],6,'#7d9488'));
+  add(0,()=>{bl(...B,...Br,'#8fa394');q.save();const p=P(...B);el(q,p[0],p[1],Math.hypot(Br[0]*C,Br[1]*S),Br[2]);q.clip();q.beginPath();q.moveTo(p[0]-16,p[1]+4-C);q.quadraticCurveTo(p[0],p[1]+7.5,p[0]+16,p[1]+4+C);q.lineTo(p[0]+16,p[1]+10.5+C);q.quadraticCurveTo(p[0],p[1]+13.5,p[0]-16,p[1]+10.5-C);q.closePath();q.fillStyle='#7d1f22';q.fill();q.strokeStyle=INK;q.lineWidth=1.4;q.stroke();q.restore();el(q,p[0],p[1],Math.hypot(Br[0]*C,Br[1]*S),Br[2]);q.lineWidth=1.9;q.strokeStyle=INK;q.stroke()});
+  for(const[F,y,a]of[[-12,-10,-.9],[-8,-15,-.5],[-2,-17,-.1]])add(D(F,0)*.9,()=>{const b=P(F,0,y+by),t=P(F+Math.sin(a*.8)*10,0,y+by-Math.cos(a*.8)*10),n=Math.hypot(t[0]-b[0],t[1]-b[1])||1,u=(t[1]-b[1])/n*3,v=-(t[0]-b[0])/n*3;pa(q,[b[0]-u,b[1]-v,t[0],t[1],b[0]+u,b[1]+v]);ol(q,'#e9dcc0',1.8)});
+  add(D(7,0)+3,()=>{bl(...H,...Hr,'#8fa394');
+   patch(H,Hr,[[-.75,-.3],[-.3,-.22],[.3,-.22],[.75,-.3],[.55,-.85],[0,-1],[-.55,-.85]],()=>{q.fillStyle='#2a1416';q.fill()});
+   for(const u of[-.45,-.12,.2,.5]){const a=on(H,Hr,u-.13,-.27),b=on(H,Hr,u+.13,-.27),t=on(H,Hr,u,-.58);if(t[2]>.1){pa(q,[a[0],a[1],t[0],t[1],b[0],b[1]]);q.fillStyle='#fff';q.fill()}}
+   for(const s of[-1,1]){dot(H,Hr,s*.36,.3,2,1.5,'#ff3b2f');const a=on(H,Hr,s*.1,.45),b=on(H,Hr,s*.72,.68);if(a[2]>.1&&b[2]>.1){q.strokeStyle=INK;q.lineWidth=2;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke()}}});
+  add(D(8,12)+6,()=>{const y=by*1.3;limb([1,12,-4+y],[9,15.5,-1+y],6.5,'#8fa394');const e=blade([9.5,16,-1.5+y],[.4,.5,-.75],[.25,.85,.47]);for(const k of[-4.5,0,4.5]){q.beginPath();q.moveTo(...e(-1,k-1.7));q.quadraticCurveTo(...e(9,k-3),...e(15,k+1.5));q.quadraticCurveTo(...e(8,k+.4),...e(-1,k+1.7));q.closePath();ol(q,'#f3ead6',1.8)}const p=P(9,15.5,-1+y);el(q,p[0],p[1],4.6,4.6);ol(q,'#8fa394',2.2)});
+ }else{const by=-.6*br,B=[0,0,-4+by*.5],Br=[16,15.5,15],H=[3,0,-21+by],Hr=[9,9,8];
+  for(const s of[-1,1])add(D(s*1.5,s*6)-7,()=>box(s*1.5,s*6,4.5,9,10,'#4b3a30',2.5));
+  add(0,()=>{bl(...B,...Br,'#c8a08a');const p=P(...B);q.save();el(q,p[0],p[1],Math.hypot(Br[0]*C,Br[1]*S)-1.4,13.6);q.clip();q.fillStyle='#b48a74';el(q,p[0]-7,p[1]+5,9,11);q.fill();q.restore();
+   const W=[16.6,16.1,15.5],L=[];for(let i=0;i<=8;i++)L.push([-.62+i*.155,.42]);for(let i=0;i<=8;i++)L.push([.85-i*.2125,-1.02]);
+   for(const s of[-1,1]){const a=on(B,W,s*.55,.42),b=on(B,W,s*.75,1.05);if(a[2]>.02){q.strokeStyle='#4a2a1c';q.lineWidth=2;q.beginPath();q.moveTo(a[0],a[1]);q.lineTo(b[0],b[1]);q.stroke()}}
+   patch(B,W,L,()=>ol(q,'#6b3e2a',2.5));dot(B,W,-.2,-.35,2.6,2,'#9a2a30',.4);dot(B,W,.25,-.62,1.8,1.4,'#9a2a30',.4);dot(B,W,.4,-.1,1.4,1.1,'#9a2a30',.4);
+   // завязки фартука на спине
+   for(const s of[-1,1]){const a=on(B,W,Math.PI-s*1.5,-.12),b=on(B,W,Math.PI,-.2);if(a[2]>0&&b[2]>.1){q.strokeStyle='#4a2a1c';q.lineWidth=2;q.beginPath();q.moveTo(a[0],a[1]);q.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+2,b[0],b[1]);q.stroke()}}
+   const k=[0,1,2,3].map(i=>on(B,Br,1.35,.5-i*.24));if(k[1][2]>.15){q.strokeStyle='#5a2a2d';q.lineWidth=1.6;q.beginPath();k.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));for(let i=0;i<3;i++){q.moveTo(k[i][0]-2,k[i][1]+1.6);q.lineTo(k[i][0]+2,k[i][1]+2.4)}q.stroke()}});
+  add(D(-1,-16)+1,()=>{bl(-1,-16,-4+by,5.5,5,7.5,'#c8a08a',2.5)});
+  add(D(-17,-3)+(S>0?-2:3),()=>{const p=P(-17,-3,-2.5+by);q.save();q.translate(p[0],p[1]);q.rotate(.05*Math.sin(T*1.6-.6));q.strokeStyle='#8a8f93';q.lineWidth=2;q.setLineDash([2.5,2]);q.beginPath();q.moveTo(0,-6);q.lineTo(-1,6);q.stroke();q.setLineDash([]);const m=C<0?-1:1;q.beginPath();q.moveTo(-1,6);q.quadraticCurveTo(-7*m,10,-3*m,15);q.quadraticCurveTo(2*m,16,3*m,11);q.lineWidth=3;q.strokeStyle=INK;q.stroke();q.lineWidth=1.6;q.strokeStyle='#dfe6ea';q.stroke();q.restore()});
+  add(D(3,0)+4,()=>{bl(...H,...Hr,'#c8a08a');const e=[];for(let i=0;i<=6;i++)e.push(on(H,Hr,-1.1+i*.37,.82));q.strokeStyle='#5a2a2d';q.lineWidth=1.5;q.beginPath();e.forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));for(const i of[1,3,5]){q.moveTo(e[i][0],e[i][1]-1.6);q.lineTo(e[i][0],e[i][1]+1.6)}q.stroke();
+   dot(H,Hr,.4,.12,1.6,1.8,INK);dot(H,Hr,-.42,.12,2.5,2.4,'#fff3c4');dot(H,Hr,-.42,.12,1.1,1.1,INK);
+   const m=[-.5,-.25,0,.25,.5].map((u,i)=>on(H,Hr,u,-.5-(2-Math.abs(i-2))*.07));if(m[2][2]>.05){q.beginPath();m.filter(p=>p[2]>0).forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.lineWidth=1.8;q.strokeStyle=INK;q.stroke();q.fillStyle='#f6e8cd';for(const i of[1,3])if(m[i][2]>.15)q.fillRect(m[i][0]-.8,m[i][1]-.2,1.6,2)}});
+  add(D(9,16)+7,()=>{const y=by*1.2,h0=[10,17,1+y];limb([1,14,-6+y],h0,7,'#c8a08a');const e=blade(h0,[.35,.5,-.78],[.25,.85,.47]),L=(...a)=>{const o=[];for(let i=0;i<a.length;i+=2)o.push(...e(a[i],a[i+1]));return o};
+   {const a=e(-7,0),b=e(11,0);q.lineCap='round';q.beginPath();q.moveTo(...a);q.lineTo(...b);q.lineWidth=6.2;q.strokeStyle=INK;q.stroke();q.lineWidth=3.6;q.strokeStyle='#6d3f26';q.stroke();q.lineCap='butt'}
+   q.beginPath();q.moveTo(...e(9,-5));q.lineTo(...e(33,-7));q.quadraticCurveTo(...e(37,2),...e(33,11));q.lineTo(...e(9,8));q.closePath();ol(q,'#cfd8dc',2.5);pa(q,L(11,4,33,4,33,7,11,7));q.fillStyle='#9aa6ab';q.fill();const o=e(28,-2),g=Math.hypot(e(29,-2)[0]-e(28,-2)[0],e(28,-1)[0]-e(28,-2)[0]);el(q,o[0],o[1],Math.max(.8,2.6*Math.min(1,g)),2.4);q.fillStyle=INK;q.fill();q.beginPath();q.moveTo(...e(31,6));q.quadraticCurveTo(...e(34,8),...e(32.5,10.5));q.lineTo(...e(25,10));q.closePath();q.fillStyle='#b8323a';q.fill();const p=P(...h0);el(q,p[0],p[1],4.8,4.8);ol(q,'#c8a08a',2.2)});
+ }
+ A.sort((a,b)=>a[0]-b[0]);for(const a of A)a[1]();q.restore()}
+function sceneA(now){const s=$('scene'),{w,h}=ML;if(!w)return;const W=Math.round(w*dpr),H=Math.round(h*dpr);if(s.width!==W||s.height!==H){s.width=W;s.height=H}const q=s.getContext('2d');q.setTransform(dpr,0,0,dpr,0,0);q.clearRect(0,0,w,h);
+ const T=(now-scT0)/1000,dt=clamp((now-MT.n)/1000,0,.1),k=ML.s,hh=mHero(),m=MTS[hh],A=MT.a+m.o;MT.n=now;menuTurn(dt);
+ // лёгкое дрожание света у двух факелов
+ if(!CALM)for(const[x,p]of[[624,0],[1292,2.1]]){const a=.1+.045*Math.sin(T*7.3+p)+.03*Math.sin(T*12.7+p*3)+.02*Math.sin(T*21+p),X=ML.x+x*k,Y=ML.y+215*k,r=165*k,g=q.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(255,190,90,${a*2})`);g.addColorStop(.35,`rgba(255,150,50,${a})`);g.addColorStop(1,'rgba(255,130,40,0)');q.fillStyle=g;q.fillRect(X-r,Y-r,r*2,r*2)}
+ const cx=ML.x+957*k,gy=ML.y+822*.665*k,z=h*.425/m.z;
+ // тень у ног
+ q.save();q.translate(cx,gy);q.scale(z,z*.36);for(const[r,a]of[[m.r*1.6,.55],[m.r*1.05,.7]]){const g=q.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(2,8,10,${a})`);g.addColorStop(.55,`rgba(2,8,10,${a*.7})`);g.addColorStop(1,'rgba(2,8,10,0)');q.fillStyle=g;q.beginPath();q.arc(0,0,r,0,TAU);q.fill()}q.restore();
+ q.save();q.translate(cx,gy-14*z);q.scale(z,z);q.lineJoin='round';if(hh==='bran')menuBran(q,A,dt,CALM?0:T);else if(hh==='mira'&&mirOn())menuMira(q,A,CALM?0:dt);else if(hh==='grox'||hh==='gurt')menuFlat(q,hh,m.f+A,CALM?0:T);else hero(q,0,0,.35,{h:hh,amp:0,walk:0,t:T,ns:1});q.restore()}
+$('mrl').setAttribute('aria-label','Turn hero left');$('mrr').setAttribute('aria-label','Turn hero right');
+function drawScene(){cancelAnimationFrame(scRaf);scT0=MT.n=performance.now();const mh=mHero();if(MT.h!==mh){MT.h=mh;MT.s=null;MT.a=0}menuLay();EMB=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),v:.03+Math.random()*.07,r:1+Math.random()*2.6,p:Math.random()*6}));$('mhn').textContent=HEROES[mh].name;const f=t=>{if($('menu').hidden)return;MA.on?sceneA(t):sceneF(t);scRaf=requestAnimationFrame(f)};scRaf=requestAnimationFrame(f)}
+function sceneF(now){const s=$('scene'),w=s.clientWidth,h=s.clientHeight;if(!w)return;if(s.width!==Math.round(w*dpr)||s.height!==Math.round(h*dpr)){s.width=w*dpr;s.height=h*dpr}const q=s.getContext('2d');q.setTransform(dpr,0,0,dpr,0,0);q.lineJoin='round';const T=(now-scT0)/1000,[c1,c2,c3]=MSC[mHero()],cx=w/2,gy=h-142,k=Math.min(h/360,w/640);
  let g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,c3);g.addColorStop(.62,c2);g.addColorStop(1,'#0b070c');q.fillStyle=g;q.fillRect(0,0,w,h);
  q.save();q.translate(cx,gy-120*k);q.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i/14*TAU+T*.05;q.rotate(TAU/14);q.beginPath();q.moveTo(0,0);q.lineTo(Math.max(w,h)*1.2,-34*k);q.lineTo(Math.max(w,h)*1.2,34*k);q.closePath();q.fillStyle=c1+(i%2?'0d':'16');q.fill()}q.restore();
  g=q.createRadialGradient(cx,gy-110*k,10,cx,gy-110*k,300*k);g.addColorStop(0,c1+'aa');g.addColorStop(.45,c1+'33');g.addColorStop(1,c1+'00');q.fillStyle=g;q.fillRect(0,0,w,h);
@@ -1687,7 +1772,7 @@ function sceneF(now){const s=$('scene'),w=s.clientWidth,h=s.clientHeight;if(!w)r
  q.strokeStyle=c1;q.lineWidth=3*k;q.globalAlpha=.5+.2*Math.sin(T*2);el(q,cx,gy,170*k,34*k);q.stroke();q.globalAlpha=.25;el(q,cx,gy,210*k,44*k);q.stroke();q.globalAlpha=1;
  for(let i=0;i<10;i++){const a=i/10*TAU+T*.25,x=cx+Math.cos(a)*190*k,y=gy+Math.sin(a)*39*k;q.fillStyle=c1;q.globalAlpha=.4+.3*Math.sin(T*3+i);q.save();q.translate(x,y);q.rotate(a);q.fillRect(-3*k,-3*k,6*k,6*k);q.restore()}q.globalAlpha=1;
  g=q.createRadialGradient(cx,gy,0,cx,gy,160*k);g.addColorStop(0,'#000000a0');g.addColorStop(1,'#00000000');q.fillStyle=g;el(q,cx,gy,160*k,30*k);q.fill();
- const sc=Math.min(3.2*k,(gy-86)/58),br=Math.sin(T*1.6)*1.2,o={h:SELH,amp:0,walk:0,t:T};if(SELH==='grox')o.rg=.55+.15*Math.sin(T*1.3);q.save();q.translate(cx,gy-12*sc+(SELH==='bran'||SELH==='mira'&&mirOn()?0:br));q.scale(sc,sc);hero(q,0,0,.35,o);q.restore();
+ const sc=Math.min(3.2*k,(gy-86)/58),br=Math.sin(T*1.6)*1.2,o={h:mHero(),amp:0,walk:0,t:T};if(mHero()==='grox')o.rg=.55+.15*Math.sin(T*1.3);q.save();q.translate(cx,gy-12*sc+(mHero()==='bran'||mHero()==='mira'&&mirOn()?0:br));q.scale(sc,sc);hero(q,0,0,.35,o);q.restore();
  q.globalCompositeOperation='lighter';for(const e of EMB){const y=((e.y-T*e.v)%1+1)%1,x=e.x+Math.sin(T*.7+e.p)*.02;q.globalAlpha=Math.min(1,y*2)*(.5+.5*Math.sin(T*3+e.p));q.fillStyle=c1;q.beginPath();q.arc(x*w,y*h,e.r*k*1.4,0,TAU);q.fill()}q.globalAlpha=1;q.globalCompositeOperation='source-over';
  g=q.createRadialGradient(cx,h/2,Math.min(w,h)*.35,cx,h/2,Math.max(w,h)*.75);g.addColorStop(0,'#00000000');g.addColorStop(1,'#000000b0');q.fillStyle=g;q.fillRect(0,0,w,h)}
 
@@ -1751,8 +1836,8 @@ function vicEnd(){const v=G.vic;if(!v||v.done)return;v.done=1;$('vic').hidden=tr
 $('vic').addEventListener('pointerdown',()=>{if(G.vic&&G.vic.t>2.6)vicEnd()});
 function finish(w){if(G.moba){mode='end';In.atk=false;In.joy=null;In.mx=In.my=0;if(sim)return;$('end').hidden=false;$('et').textContent=w?'Victory!':'Defeat';$('ep').textContent=w?`The ${TNM[1]} throne is destroyed.`:`The ${TNM[0]} throne has fallen.`;$('deep').hidden=true;const t=Math.floor(G.time);$('est').innerHTML=[['Time',Math.floor(t/60)+':'+String(t%60).padStart(2,'0')],['Score',G.sc[0]+' : '+G.sc[1]],['Kills / deaths',G.kills+' / '+G.deaths],['Gold',Math.floor(G.earned)],['Level',G.lvl]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');const sh=grantShards(w);$('est').innerHTML+=`<div>Shards<b>+${sh}</b></div>`;$('einv').innerHTML=slots();return}mode='end';In.atk=false;In.joy=null;In.mx=In.my=0;if(sim)return;if(G.coop){NET.on=false;$('nwait').hidden=true}if(w)save();else if(!G.coop)wipe();$('end').hidden=false;$('et').textContent=w?'The abyss is conquered':G.coop?'The party has fallen':HEROES[G.hero].name+' has fallen';$('ep').textContent=w?'You can stop here or descend further: enemies grow stronger with every stage.':`Stage ${G.stage+1}, ${bio().n}.`;$('deep').hidden=!w||!!G.coop;
  const t=Math.floor(G.time);$('est').innerHTML=[['Time',Math.floor(t/60)+':'+String(t%60).padStart(2,'0')],['Enemies slain',G.kills],['Coins collected',Math.floor(G.earned)],['Damage',Math.round(S.dmg)]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');$('einv').innerHTML=slots();{const sh=grantShards(w);if(sh)$('est').innerHTML+=`<div>Shards<b>+${sh}</b></div>`}}
-function menu(){if(G&&G.coop)coopLeave();mode='menu';if(!isUnl(SELH))SELH='bran';$('mshv').textContent=META.sh;$('tut').hidden=true;$('tarw').hidden=true;$('lv').classList.remove('thl');$('sbtn').classList.remove('thl');$('hud').hidden=true;$('menu').hidden=false;$('cont').hidden=!loadRun();drawScene()}
-function start(){wake();chip='all';$('atk').innerHTML=WI[HEROES[G.hero].weapon]+(ranged()?'<i class="knob"></i>':'')+hbt('atk',G.hero);$('atk').classList.toggle('hn',HIC[G.hero]!=null);$('score').hidden=!G.moba;$('atk').classList.toggle('aimj',ranged());In.aj=null;$('sbar').hidden=!G.sand||!!G.tut;$('tut').hidden=!G.tut;if(G.tut)setTimeout(tutUI,0);$('boss').style.top=G.sand?'58px':'';if(G.sand)sbL();place($('hud'));$('skb').innerHTML=Object.keys(SKB).map(k=>`<button class="ctl k-sk${HIC[k]!=null?' hn':''}" data-k="${SKB[k]}" data-s="${k}" aria-label="${SK[k].n}" hidden>${sv(SK[k].i)}<span class="cd"></span><span class="cdn"></span><span class="mcb"></span>${hbt(SKB[k],k)}</button>`).join('');place($('hud'));hud.lk='';$('menu').hidden=true;$('hud').hidden=false;mode='play';last=0;actBar();pips();hud()}
+function menu(){if(G&&G.coop)coopLeave();mode='menu';MT.a=MT.v=MT.go=0;MT.id=null;if(!isUnl(SELH))SELH='bran';$('mshv').textContent=META.sh;$('tut').hidden=true;$('tarw').hidden=true;$('lv').classList.remove('thl');$('sbtn').classList.remove('thl');$('hud').hidden=true;$('menu').hidden=false;$('cont').hidden=!loadRun();drawScene()}
+function start(){wake();mPlayed(G.hero);chip='all';$('atk').innerHTML=WI[HEROES[G.hero].weapon]+(ranged()?'<i class="knob"></i>':'')+hbt('atk',G.hero);$('atk').classList.toggle('hn',HIC[G.hero]!=null);$('score').hidden=!G.moba;$('atk').classList.toggle('aimj',ranged());In.aj=null;$('sbar').hidden=!G.sand||!!G.tut;$('tut').hidden=!G.tut;if(G.tut)setTimeout(tutUI,0);$('boss').style.top=G.sand?'58px':'';if(G.sand)sbL();place($('hud'));$('skb').innerHTML=Object.keys(SKB).map(k=>`<button class="ctl k-sk${HIC[k]!=null?' hn':''}" data-k="${SKB[k]}" data-s="${k}" aria-label="${SK[k].n}" hidden>${sv(SK[k].i)}<span class="cd"></span><span class="cdn"></span><span class="mcb"></span>${hbt(SKB[k],k)}</button>`).join('');place($('hud'));hud.lk='';$('menu').hidden=true;$('hud').hidden=false;mode='play';last=0;actBar();pips();hud()}
 $('play').onclick=()=>{$('menu').hidden=true;$('modes').hidden=false};
 $('mDun').onclick=()=>openHsel('dun');
 $('mMoba').onclick=()=>openHsel('moba');
