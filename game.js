@@ -1271,6 +1271,27 @@ function slmPre(r,z,D){SZT++;const gl=slmGL();if(!slmOn()||!gl&&!ART.slimeb){SZL
 function slmPut(q,e,s){const k=e.r/17,m=s.m,p=m.p,W=p?(p.W-1)*.8+1:1/Math.sqrt(Math.exp(m.T.x)),a=m.ar.x;q.save();q.translate(e.x,e.y);q.scale(k,k);q.fillStyle='#1b121650';el(q,p?(Math.cos(p.yaw)*p.fz+Math.sin(p.yaw)*p.fx)/12*.5:0,12,19.5*W*(1-.08*a),7.5*Math.min(1.25,W)*(1-.08*a));q.fill();
  if(slmGL()&&s.t){const b=s.t;q.drawImage(b[0],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8])}
  else if(s.i!=null&&ART.slimeb){slmAltH(q,s);if(e.fl>0){const w=slmPut.k||(slmPut.k=document.createElement('canvas')),b=w.getContext('2d');w.width=w.height=220;b.translate(110,130);b.scale(2.2,2.2);slmAltH(b,s);b.globalCompositeOperation='source-atop';b.fillStyle='#ffffff80';b.fillRect(-50,-60,100,100);q.drawImage(w,-50,-59.1,100,100)}}q.restore()}
+// ---- Стрела вражеских лучников, вид A. Только рисунок: место, скорость, радиус 6, урон и срок снаряда остаются из shot() ----
+// Рисуется тем же холстом, что и остальной бой, файлов и WebGL не требует. b: снаряд игры (x, y, vx, vy, l, o). Единица = единица игры.
+// Угол берётся из скорости самого снаряда. Остриё стоит на 9 единиц впереди центра попадания, хвост позади.
+// AOT: где кончается стрела на натянутом луке, единицы от врага, 16 направлений (замер модели лучника). В кадре выстрела рисунок начинает ровно оттуда и за 0,12 с сходится к обычному месту, а толщина за 0,1 с растёт с 60 до 100%.
+const AOT=[25.9,23,19.1,17.2,17.9,20.5,24.3,26.4,25.9,23.5,20.6,19.8,20.8,23.1,25.8,26.8],AOL=22.6,AOF=9,AOV=235;
+const aroLen=a=>AOL/Math.sqrt(1+.588*Math.sin(a)**2),aroTip=a=>{const z=((a/TAU*16)%16+16)%16,i=Math.floor(z);return AOT[i]+(AOT[(i+1)%16]-AOT[i])*(z-i)};
+// силуэт одним контуром: g раздвигает его наружу для обводки
+const aroP=(q,x0,x1)=>{pa(q,[x0-1.4,-3,x0+3.4,-3,x0+5.4,-.9,x1-7.2,-.9,x1-8.4,-3.4,x1,0,x1-8.4,3.4,x1-7.2,.9,x0+5.4,.9,x0+3.4,3,x0-1.4,3,x0+.6,0])};
+function aroShape(q,L,tr=0){const x1=AOF,x0=x1-L;q.lineJoin='round';
+ // тёплый шлейф: сходится в точку, не длиннее пройденного пути
+ if(tr>1){for(const[w,k,al]of[[2.3,1,.2],[1.7,.68,.28],[1.1,.4,.42]]){q.fillStyle=`rgba(255,179,92,${al})`;pa(q,[x0+3,-w,x0+3,w,x0+3-tr*k,0]);q.fill()}}
+ aroP(q,x0,x1);q.lineWidth=4.2;q.strokeStyle='#ffb95e';q.stroke();q.lineWidth=2.3;q.strokeStyle=INK;q.stroke();
+ q.fillStyle='#5b3a2b';q.fillRect(x0+.6,-.95,L-7.5,1.9);q.fillStyle='#8b5c40';q.fillRect(x0+4.6,-.95,L-11.8,.7);                      // древко
+ for(const s of[-1,1]){pa(q,[x0+.6,s*.45,x0-1.4,s*3,x0+3.4,s*3,x0+5.4,s*.75]);q.fillStyle=s<0?'#e2747a':'#b9515a';q.fill();q.fillStyle='#f3ead6';pa(q,[x0+1.3,s*.8,x0+.3,s*3,x0+1.7,s*3,x0+2.7,s*.8]);q.fill()}    // перья
+ pa(q,[x1,0,x1-8.4,-3.4,x1-7,0]);q.fillStyle='#f2f7f8';q.fill();pa(q,[x1,0,x1-8.4,3.4,x1-7,0]);q.fillStyle='#a9b8c0';q.fill()}           // наконечник: две грани стали
+// b.o известен рисунку только для выбора вида. Сдвиг от тетивы запоминается отдельно от снаряда один раз, в первом показанном кадре: гибель или оглушение стрелка в полёте рисунок не дёргает
+const AOS=new WeakMap();
+// false: направления нет (нулевой или испорченный вектор), тогда игра рисует прежний шар, опасность остаётся видна
+function aroD(q,b){const v=Math.hypot(b.vx,b.vy);if(!(v>1e-3&&v<1e6&&Math.abs(b.x)<1e6&&Math.abs(b.y)<1e6))return false;
+ const a=Math.atan2(b.vy,b.vx),u=5-b.l,t=u>=0?u:u<0?0:1;let d=AOS.get(b);if(d===undefined)AOS.set(b,d=t<.12&&arcS(b.o)?aroTip(a)-9-AOF:0);
+ q.save();q.translate(b.x,b.y);q.rotate(a);q.translate(d*Math.max(0,1-t/.12),0);q.scale(1,.6+.4*Math.min(1,t/.1));aroShape(q,aroLen(a),Math.min(24,t*AOV));q.restore();return true}
 const SLB=[],SLF=[];artLoad('slime1','art-slime-1.webp',()=>branMip(SLB,ART.slime1));artLoad('slime1f','art-slime-1-face.webp',()=>branMip(SLF,ART.slime1f));
 // слизень катакомб: якорь тела (256,432) на полу, 12 px на единицу; лицо отдельно и сдвигается к герою
 function slimeArt(q,e,r,L){const t=q.getTransform(),z=hyp(t.c,t.d)*r/17,m=z>6?0:z>3?1:2,k=1/(1<<m),B=SLB[m],F=SLF[m],c=e.st?256:0;q.save();q.scale(r/204,r/204);q.drawImage(B,0,0,512*k,512*k,-256,-432,512,512);
@@ -1431,7 +1452,7 @@ function draw(){const r=room(),b=bio();let tx=P.x+P.ux*.16,ty=P.y-10+P.uy*.12;if
  if(ranged()&&!P.dead){const t=P.sel;if(t&&okT(t)&&(In.atk||P.selT>0)){c.save();c.translate(t.x,t.y);c.rotate(clock*2.5);c.setLineDash([9,6]);c.lineWidth=3.5;c.strokeStyle='#ffd23f';c.beginPath();c.arc(0,0,(t.r||14)+12,0,TAU);c.stroke();c.setLineDash([]);c.restore();const y=t.y-(t.r||14)-(t.k==='tw'?118:t.k==='th'?160:t.k==='hb'?74:30)+Math.sin(clock*8)*3;pa(c,[t.x-8,y-10,t.x+8,y-10,t.x,y]);ol(c,'#ffd23f',2.5)}
   const j=In.aj;if(j&&hyp(j.dx,j.dy)>12){const a=Math.atan2(j.dy,j.dx),R=S.rng*(P.aimT>0?1+[0,.25,.35,.45][P.aimR]:1);c.setLineDash([10,8]);c.lineWidth=3;c.strokeStyle='#ffffff80';c.beginPath();c.moveTo(P.x,P.y-8);c.lineTo(P.x+Math.cos(a)*R,P.y-8+Math.sin(a)*R);c.stroke();c.setLineDash([])}}
  for(const b of PB){if(b.kind==='dg'){c.save();c.translate(b.x,b.y);c.rotate(b.sp);pa(c,[-10,-3,8,-3,13,0,8,3,-10,3]);ol(c,'#d8e6ff',2);c.restore();continue}const L=b.kind==='as'?.06:.028;c.lineCap='round';c.beginPath();c.moveTo(b.x-b.vx*L,b.y-b.vy*L);c.lineTo(b.x,b.y);c.lineWidth=b.kind==='as'?10:b.big?7:5;c.strokeStyle=b.kind==='as'?'#ff3b2f88':b.big?'#8fe3e888':'#ff9d4a88';c.stroke();c.lineWidth=b.kind==='as'?4:b.big?3:2;c.strokeStyle='#fffaf0';c.stroke();c.lineCap='butt'}
- for(const q of B){el(c,q.x,q.y,q.r+1.5);ol(c,'#ff5a4a',2.5);el(c,q.x-1,q.y-1,q.r*.45);c.fillStyle='#ffe9c9';c.fill()}
+ for(const q of B){if(q.o&&q.o.k==='archer'&&aroD(c,q))continue;el(c,q.x,q.y,q.r+1.5);ol(c,'#ff5a4a',2.5);el(c,q.x-1,q.y-1,q.r*.45);c.fillStyle='#ffe9c9';c.fill()}
  c.textAlign='center';for(const p of POP){c.globalAlpha=Math.min(1,p.l*3);c.font=`900 ${p.b===2?Math.round(24*(1+Math.max(0,p.l-.55)*3)):p.b?19:14}px Rubik,sans-serif`;c.lineWidth=4;c.strokeStyle=INK;c.strokeText(p.t,p.x,p.y);c.fillStyle=p.c;c.fillText(p.t,p.x,p.y)}c.globalAlpha=1;
  c.setTransform(dpr,0,0,dpr,0,0);if(G.moba)fogD(tx,ty);c.drawImage(vig,0,0,vw,vh);if(wflash>0){wflash=Math.max(0,wflash-cd*3);c.fillStyle=`rgba(233,220,255,${wflash*.7})`;c.fillRect(0,0,vw,vh)}if(G.hp<S.hp*.28&&!P.dead){c.strokeStyle=`rgba(226,58,63,${.35+Math.sin(clock*6)*.15})`;c.lineWidth=14;c.strokeRect(0,0,vw,vh)}
  const j=In.joy;if(j){c.fillStyle='#f6e8cd22';el(c,j.x,j.y,j.R);c.fill();c.strokeStyle='#f6e8cd66';c.lineWidth=3;c.stroke();el(c,j.x+In.mx*j.R*.62,j.y+In.my*j.R*.62,j.R*.42);c.fillStyle='#f6e8cdb0';c.fill()}
