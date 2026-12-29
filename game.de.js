@@ -1000,6 +1000,11 @@ function rr(q,x,y,w,h,r){q.beginPath();q.roundRect(x,y,w,h,r)}
 /* Растровые текстуры. Пока файл не загружен или не загрузился, виден нарисованный кодом пол */
 const ART={};/* Повтор с тем же k идёт по новому адресу, иначе браузер ждёт прежний зависший запрос. er только у последнего */function artLoad(k,src,cb,er){const q=artLoad.q||(artLoad.q={});const im=new Image();im.src=src+(q[k]?'?'+Date.now():'');q[k]=im;im.decode().then(()=>{ART[k]=im;cache=null;if(cb)cb()}).catch(()=>{if(er&&q[k]===im)er()})}
 artLoad('floor1','art-floor-1.webp');
+/* Пол A «Грибного грота» (BIO[1]). Грузится сразу после меню; если не вышло, пробует снова в каждой комнате первых двух этапов. FL2: спокойные тона нового пола на случай, когда картинки нет */
+const FL2={f:'#73545b',f2:'#6d4f59',l:'#5c414b'},floRas=re=>{if(ART.floor2||floRas.d&&!re)return;floRas.d=1;artLoad('floor2','art-floor-2-A.webp',floGo,()=>{floRas.d=0;floGo()})};
+/* Вход в грот из меню или песочницы ждёт пол, чтобы не показать прежний. При ошибке загрузки вход открывается с тонами FL2 */
+let floW=null;function floGo(){const g=floW;floW=null;if(g)g()}
+function floWait(s,g,ld){if(s%4!==1||ART.floor2)return g();floW=g;if(ld){wake();LD.show(()=>floRas(1),()=>{floW=null});floW=()=>{g();requestAnimationFrame(LD.hide)}}floRas()}
 artLoad('wall1','art-wall-1.webp');
 artLoad('walls1','art-walls-1.webp');
 artLoad('torch1','art-torch-1.webp');
@@ -1193,12 +1198,12 @@ function decLay(r){const W=r.W,H=r.H,big=W>600,R=mulb((r.sd*2654435761^0x5dec0a)
 // первый проход до света, второй, слабый, после него: он возвращает кости их собственный цвет, чтобы рядом с огнём они не рыжели, а в углу не пропадали
 const DCK=[.5];
 function decor(q,r,a=1){const im=ART.decor1;q.save();q.globalAlpha=a;q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';for(const[i,x,y]of decLay(r)){const d=DEC[i];q.drawImage(im,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2]/5,d[3]/5)}q.restore()}
-function paintRoom(q,r,b){const R=mulb(r.sd),wc=b===BIO[0]&&ART.walls1;const Q=q,hid=wc&&ltOn()&&ART.floor1;if(hid){ltBase(q,r,b);q=(LT.nul=LT.nul||ltC(1,1)).getContext('2d')}q.fillStyle=b.wt;q.fillRect(-M,-M,r.W+2*M,r.H+2*M);if(!wc){q.fillStyle=b.w;rr(q,-30,-92,r.W+60,r.H+122,26);q.fill()}
+function paintRoom(q,r,b){if(b===BIO[0]||b===BIO[1])floRas();const fl=b===BIO[1]&&!ART.floor2?FL2:b,R=mulb(r.sd),wc=b===BIO[0]&&ART.walls1;const Q=q,hid=wc&&ltOn()&&ART.floor1;if(hid){ltBase(q,r,b);q=(LT.nul=LT.nul||ltC(1,1)).getContext('2d')}q.fillStyle=b.wt;q.fillRect(-M,-M,r.W+2*M,r.H+2*M);if(!wc){q.fillStyle=b.w;rr(q,-30,-92,r.W+60,r.H+122,26);q.fill()}
  q.fillStyle=b.face;q.fillRect(0,-66,r.W,68);q.fillStyle=b.w;for(let y=0;y<3;y++)for(let x=-(y%2)*26;x<r.W;x+=52){if(R()<.8){q.globalAlpha=.34;q.fillRect(Math.max(0,x+1),-64+y*22,2.5,20)}q.globalAlpha=.34;q.fillRect(0,-66+y*22,r.W,2.5)}q.globalAlpha=1;
  if(b===BIO[0]&&ART.wall1&&!wc){q.save();try{const p=q.createPattern(ART.wall1,'repeat');p.setTransform(new DOMMatrix().translate(0,-68.5).scale(376/1024));q.fillStyle=p;q.fillRect(0,-66,r.W,68)}catch{}q.restore()}
- q.fillStyle=b.f;q.fillRect(0,0,r.W,r.H);const t=47;for(let y=0;y<r.H;y+=t)for(let x=0;x<r.W;x+=t){const w=Math.min(t,r.W-x)-3,h=Math.min(t,r.H-y)-3;if(w<4||h<4)continue;if(R()<.45){q.fillStyle=b.f2;rr(q,x+1.5,y+1.5,w,h,5);q.fill()}q.strokeStyle=b.l;q.lineWidth=2;q.globalAlpha=.55;rr(q,x+1,y+1,w+1,h+1,5);q.stroke();q.globalAlpha=1;
+ q.fillStyle=fl.f;q.fillRect(0,0,r.W,r.H);const t=47;for(let y=0;y<r.H;y+=t)for(let x=0;x<r.W;x+=t){const w=Math.min(t,r.W-x)-3,h=Math.min(t,r.H-y)-3;if(w<4||h<4)continue;if(R()<.45){q.fillStyle=fl.f2;rr(q,x+1.5,y+1.5,w,h,5);q.fill()}q.strokeStyle=fl.l;q.lineWidth=2;q.globalAlpha=.55;rr(q,x+1,y+1,w+1,h+1,5);q.stroke();q.globalAlpha=1;
   if(R()<.09){q.beginPath();q.moveTo(x+8,y+10);q.lineTo(x+20,y+22);q.lineTo(x+17,y+34);q.stroke()}}
- q=Q;if(b===BIO[0]&&ART.floor1){q.save();try{const p=q.createPattern(ART.floor1,'repeat');p.setTransform(new DOMMatrix().scale(376/1024));q.fillStyle=p;q.fillRect(0,0,r.W,r.H)}catch{}q.restore()}
+ q=Q;const fa=b===BIO[0]?ART.floor1:b===BIO[1]&&ART.floor2;if(fa){q.save();try{const p=q.createPattern(fa,'repeat');p.setTransform(new DOMMatrix().scale(376/1024));q.fillStyle=p;q.fillRect(0,0,r.W,r.H)}catch{}q.restore()}
  if(decOn(b))decor(q,r);else for(let i=0;i<14;i++){const x=20+R()*(r.W-40),y=20+R()*(r.H-40),k=G?G.stage%4:0;q.strokeStyle=INK;q.lineWidth=1.5;if(k===0){q.fillStyle='#e9dcc0';q.beginPath();q.ellipse(x,y,6,2,R()*3,0,TAU);q.fill();q.beginPath();q.ellipse(x+5,y+4,5,1.8,R()*3,0,TAU);q.fill()}else if(k===1){q.fillStyle=R()<.5?'#f2a65c':'#f3dfc0';q.beginPath();q.arc(x,y,3+R()*4,Math.PI,0);q.fill();q.fillRect(x-1.5,y,3,5)}else if(k===2){q.fillStyle='#e6f7f8';q.globalAlpha=.6;q.beginPath();q.ellipse(x,y,14+R()*14,5+R()*5,0,0,TAU);q.fill();q.globalAlpha=1}else{q.strokeStyle='#ff8a3c';q.lineWidth=2.5;q.globalAlpha=.8;q.beginPath();q.moveTo(x,y);q.lineTo(x+9,y+6);q.lineTo(x+15,y+2);q.lineTo(x+24,y+9);q.stroke();q.globalAlpha=1}}
  if(wc)wallsC(q,r);else{q.fillStyle='#12080c55';q.fillRect(0,0,r.W,14);q.fillRect(0,0,8,r.H)}
  const lt=wc&&ltOn();if(lt)try{ltBake(q,r);if(decOn(b))decor(q,r,DCK[0])}catch(e){LT.bad=1;cache=null;setTimeout(()=>cache=null)}
@@ -1952,7 +1957,7 @@ const mHero=()=>HEROES[LASTH]&&isUnl(LASTH)?LASTH:'bran',mPlayed=h=>{if(!HEROES[
 /* Рисунки. Экран загрузки (LD в index.html) снимается, только когда готовы все пять и меню уже нарисовано под ним */
 const MA={dr:0,on:0,f:[['mbg','bg'],['mlogo','logo'],['mplay','play'],['mcont','cont'],['mutil','util']]};
 {const ld=()=>{for(const[k,n]of MA.f)if(!ART[k])artLoad(k,'art-menu-'+n+'-1.webp',go,()=>MA.on||LD.fail())},
-op=()=>{if($('menu').hidden||MA.dr>1){LD.hide();mapRas()}else requestAnimationFrame(op)},
+op=()=>{if($('menu').hidden||MA.dr>1){LD.hide();floRas();mapRas()}else requestAnimationFrame(op)},
 go=()=>{if(MA.on||MA.f.some(([k])=>!ART[k]))return;const u=k=>`url("${ART[k].src}")`,s=document.createElement('style');
  s.textContent=`.menua #scene{background-image:${u('mbg')}}.menua #mt{background-image:${u('mlogo')}}.menua #mgo #play{border-image-source:${u('mplay')}}.menua #mgo #cont{border-image-source:${u('mcont')}}.menua #mmeta,.menua #mlcur{border-image-source:${u('mutil')}}`;
  document.body.append(s);document.documentElement.classList.add('menua');MA.on=1;if(mode==='menu')drawScene();requestAnimationFrame(op)};
@@ -2112,7 +2117,7 @@ $('mDun').onclick=()=>openHsel('dun');
 $('mMoba').onclick=()=>openHsel('moba');
 $('mBack').onclick=()=>{$('modes').hidden=true;$('menu').hidden=false;drawScene()};
 $('mLearn').onclick=()=>{$('modes').hidden=true;$('learn').hidden=false};$('lBack').onclick=()=>{$('learn').hidden=true;$('modes').hidden=false};$('lSand').onclick=()=>{$('learn').hidden=true;openHsel('sand')};
-$('cont').onclick=()=>{const g=loadRun();if(!g)return;G=g;setHero();S=null;P=null;calc();const hp=G.hp;enter(G.cur,null);G.hp=hp;start();say(`Stufe ${G.stage+1}: ${bio().n}`)};
+$('cont').onclick=()=>{const g=loadRun();if(g)floWait(g.stage,()=>{G=g;setHero();S=null;P=null;calc();const hp=G.hp;enter(G.cur,null);G.hp=hp;start();say(`Stufe ${G.stage+1}: ${bio().n}`)},1)};
 const WI={sword:icon('clay'),dagger:sv(SK.dagger.i),claw:sv(P_('M4 18h12v6H4z','#8fa394')+P_('M15 14q9-4 14 2-7-1-14 1zM15 19q9-1 14 4-7-2-14-1zM15 24q8 2 12 7-6-4-12-4z','#f3ead6')),cleaver:sv(P_('M3 20h12v5H3z','#6d3f26')+P_('M14 10l14-2q3 7 0 15l-14-1z','#cfd8dc')+C_(24,13,1.8,'#1b1216')+P_('M27 20q2 3 0 4l-6-1z','#b8323a'))},PI={bran:icon('bfury'),mira:sv(SK.coup.i),grox:sv(SK.feast.i),gurt:sv(C_(16,16,13,'#5a1a20')+P_('M7 10h14l-2 9H7z','#dfe6ea')+P_('M20 11l7-2v4z','#6d3f26'))};
 const HROLE={bran:'Nahkämpfer',mira:'Assassine',grox:'Zäher Kämpfer',gurt:'Tank und Jäger'},HCOL={bran:'#c92f36',mira:'#5b3478',grox:'#4f6b5c',gurt:'#7a5a3a'};let hMode='dun',hT0=0;
 function menuHero(){if(!isUnl(SELH))SELH='bran';$('mshv').textContent=META.sh;drawScene()}
@@ -2278,7 +2283,7 @@ $('sbtn').onclick=openShop;
 
 const sbL=()=>{$('sbS').textContent='Stufe '+(G.stage+1);$('sbE').textContent=G.sEn?'Gegner: an':'Gegner: aus'};
 $('sbB').onclick=()=>{if(mode==='play'&&!E.some(e=>e.k==='boss')){spawnBoss();say(bio().boss)}};
-$('sbS').onclick=()=>{G.stage=(G.stage+1)%4;cache=null;sbL()};
+$('sbS').onclick=()=>{const g=G,go=()=>{if(G!==g)return;G.stage=(G.stage+1)%4;cache=null;sbL()};if(floW){floW=null;go()}else floWait(G.stage+1,go)};
 $('sbG').onclick=()=>{G.gold+=1000;sfx('coin')};
 $('sbE').onclick=()=>{G.sEn=!G.sEn;sbL()};
 $('sbT').onclick=()=>{const m=$('sbP');m.hidden=!m.hidden;$('sbT').classList.toggle('on',!m.hidden);if(!m.hidden)$('sbHm').innerHTML=HID.map(k=>`<button data-h="${k}" style="background:${HCOL[k]}">${HEROES[k].name}</button>`).join('')};
