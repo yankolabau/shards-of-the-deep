@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
+<html lang="ru" class="ld"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Осколки">
@@ -20,7 +20,25 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #app{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0;background:var(--deep)}
 .screen{position:absolute;inset:0;overflow-y:auto;background:var(--deep);z-index:5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app">
+/* экран загрузки: виден с первого кадра (класс ld стоит в разметке), снимается целиком. Поля за край закрывают и вырез экрана */
+.ld,.ld body{background:#06161c}#bl{display:none}
+.ld #bl{position:fixed;inset:-20vmax;z-index:99;display:grid;place-items:center;background:radial-gradient(circle,#0e2c35,#06161c 62vmin);color:#f3dfb0;font:700 17px/1.35 Georgia,"PT Serif","Noto Serif","Times New Roman",serif;text-align:center}
+#bl>div{display:grid;gap:14px;justify-items:center;max-width:min(84vmin,420px)}#bl svg{width:64px;height:64px;animation:blp 1.6s ease-in-out infinite}
+#bl nav{display:flex;gap:14px}#bl button{min-width:120px;min-height:46px;padding:8px 20px;border:2px solid #b98a3e;border-radius:12px;background:#12323b;color:inherit;font:inherit}
+@keyframes blp{50%{opacity:.45;transform:scale(.92)}}
+@media (orientation:portrait) and (pointer:coarse){#bl>div{transform:rotate(90deg)}}
+</style></head><body><div id="bl"><div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l8 11-8 19-8-19z" fill="#2f8f9c" stroke="#e8bb62" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 1l3 12-3 18-3-18z" fill="#8fe3ea"/><path d="M8 12l5 1h6l5-1" fill="none" stroke="#e8bb62" stroke-width="1.2"/></svg><p id="blt" role="status"></p><nav><button id="blr" hidden></button><button id="blb" hidden></button></nav></div></div>
+<script>/* Язык и экран загрузки. show(повтор, назад) показывает, hide() снимает, fail(1) долго, fail(0) ошибка. 20 секунд считаются отдельно для скриптов, меню и карты. После «долго» загрузка продолжается и откроет экран сама */
+var LD=(function(){var D=document.documentElement,L='auto';try{L=localStorage.getItem('odg-lang')||'auto'}catch(e){}if(['ru','en','de'].indexOf(L)<0){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();L=/^de/.test(n)?'de':/^(ru|be|uk|kk)/.test(n)?'ru':'en'}window.LANG=L;D.lang=L;
+var T={ru:['Загрузка…','Загрузка идёт дольше обычного','Не удалось загрузить. Проверьте интернет','Повторить','Назад'],en:['Loading…','Loading is taking longer than usual','Could not load. Check your connection','Try again','Back'],de:['Wird geladen…','Das Laden dauert länger als üblich','Laden fehlgeschlagen. Prüfe die Verbindung','Erneut versuchen','Zurück']}[L],
+$=function(i){return document.getElementById(i)},tm,again=function(){location.reload()},once=null,back=null;
+function app(v){var a=$('app');if(a)a.inert=v}
+function show(r,b){again=r;back=b;once=null;D.classList.add('ld');app(true);$('blt').textContent=T[0];$('blr').hidden=true;$('blb').hidden=!b;clearTimeout(tm);tm=setTimeout(function(){fail(1)},20000)}
+function hide(){clearTimeout(tm);D.classList.remove('ld');app(false)}
+function fail(slow,f){clearTimeout(tm);once=f||null;$('blt').textContent=T[slow?1:2];$('blr').hidden=false}
+$('blr').textContent=T[3];$('blb').textContent=T[4];$('blr').onclick=function(){var f=once||again;show(again,back);f()};$('blb').onclick=function(){hide();back()};show(again);
+return{show:show,hide:hide,fail:fail}})()</script>
+<div id="app" inert>
 
 <style>
 #game{position:absolute;inset:0;touch-action:none}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -131,7 +149,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #mgo #play{min-width:min(300px,40cqw);min-height:64px;font-size:26px}#mgo #cont{min-height:52px}
 /* стартовое меню A «Катакомбы». Класс menua появляется, когда загружены все пять рисунков; без них виден прежний вид меню. --m: размер одной точки макета 844x390 */
 #mgo{flex-direction:row-reverse}.mrot{display:none}
-.menuw #menu>*{opacity:0}
 .menua #app:has(>#menu:not([hidden])){overflow:visible}.menua #menu{overflow:visible;background:none;--ms:Georgia,"PT Serif","Noto Serif","Times New Roman",serif;--mc:#f3dfb0}
 .menua #scene{inset:auto;touch-action:none;cursor:grab;background-color:#06161c;background-repeat:no-repeat}.menua #scene.drag{cursor:grabbing}
 .menua #mt{left:50%;width:calc(var(--m)*318px);height:calc(var(--m)*50.3px);top:calc(var(--m)*4px);transform:translateX(-50%);background:center/100% 100% no-repeat;color:transparent;text-shadow:none;font-size:1px;line-height:1;overflow:hidden;z-index:1}
@@ -414,5 +431,5 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div style="grid-row:4;grid-column:1"><h3>Звук</h3><label class="vol"><span>Музыка</span><input type="range" id="vM" min="0" max="100" step="5"><b id="vMt"></b></label><label class="vol"><span>Эффекты</span><input type="range" id="vS" min="0" max="100" step="5"><b id="vSt"></b></label></div>
 <div class="go" style="grid-row:4"><button class="btn" id="sback" style="width:100%">Готово</button></div></div>
 <div class="screen" id="edit" hidden><div id="ef"></div><p id="ehint">Перетащите кнопку, чтобы передвинуть её</p><div id="eb"><span id="en">Атака</span><button id="em" aria-label="Меньше">−</button><b id="ez">100%</b><button id="eplus" aria-label="Больше">+</button><button id="er">Сброс</button><button class="btn" id="ed">Готово</button></div></div>
-</div><script src="bran-man.js"></script><script src="archer-man.js"></script><script src="bomber-man.js"></script><script src="king-man.js"></script><script src="boar-man.js"></script><script src="sham-man.js"></script><script src="totem-man.js"></script><script src="slime-man.js"></script><script src="mira-man.js"></script><script src="grox-man.js"></script><script src="creep-man.js"></script><script>(function(){var L='auto';try{L=localStorage.getItem('odg-lang')||'auto'}catch(e){}if(['ru','en','de'].indexOf(L)<0){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();L=/^de/.test(n)?'de':/^(ru|be|uk|kk)/.test(n)?'ru':'en'}window.LANG=L;document.documentElement.lang=L;var s=document.createElement('script');s.src=L==='ru'?'game.js':'game.'+L+'.js';document.body.appendChild(s)})()</script>
+</div><script src="bran-man.js"></script><script src="archer-man.js"></script><script src="bomber-man.js"></script><script src="king-man.js"></script><script src="boar-man.js"></script><script src="sham-man.js"></script><script src="totem-man.js"></script><script src="slime-man.js"></script><script src="mira-man.js"></script><script src="grox-man.js"></script><script src="creep-man.js"></script><script>(function(){var L=window.LANG;function go(){var s=document.createElement('script');s.src=L==='ru'?'game.js':'game.'+L+'.js';s.onerror=function(){LD.fail(0,go)};document.body.appendChild(s)}go()})()</script>
 </body></html>
