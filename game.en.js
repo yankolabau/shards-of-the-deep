@@ -1000,11 +1000,11 @@ function rr(q,x,y,w,h,r){q.beginPath();q.roundRect(x,y,w,h,r)}
 /* Растровые текстуры. Пока файл не загружен или не загрузился, виден нарисованный кодом пол */
 const ART={};/* Повтор с тем же k идёт по новому адресу, иначе браузер ждёт прежний зависший запрос. er только у последнего */function artLoad(k,src,cb,er){const q=artLoad.q||(artLoad.q={});const im=new Image();im.src=src+(q[k]?'?'+Date.now():'');q[k]=im;im.decode().then(()=>{ART[k]=im;cache=null;if(cb)cb()}).catch(()=>{if(er&&q[k]===im)er()})}
 artLoad('floor1','art-floor-1.webp');
-/* Пол A «Грибного грота» (BIO[1]). Грузится сразу после меню; если не вышло, пробует снова в каждой комнате первых двух этапов. FL2: спокойные тона нового пола на случай, когда картинки нет */
-const FL2={f:'#73545b',f2:'#6d4f59',l:'#5c414b'},floRas=re=>{if(ART.floor2||floRas.d&&!re)return;floRas.d=1;artLoad('floor2','art-floor-2-A.webp',floGo,()=>{floRas.d=0;floGo()})};
-/* Вход в грот из меню или песочницы ждёт пол, чтобы не показать прежний. При ошибке загрузки вход открывается с тонами FL2 */
-let floW=null;function floGo(){const g=floW;floW=null;if(g)g()}
-function floWait(s,g,ld){if(s%4!==1||ART.floor2)return g();floW=g;if(ld){wake();LD.show(()=>floRas(1),()=>{floW=null});floW=()=>{g();requestAnimationFrame(LD.hide)}}floRas()}
+/* Пол A и стены A2 «Грибного грота» (BIO[1]). Грузятся сразу после меню; если не вышло, пробуют снова в каждой комнате первых двух этапов. FL2: спокойные тона новых пола и стен на случай, когда картинки нет */
+const FL2={f:'#73545b',f2:'#6d4f59',l:'#5c414b',w:'#43333c',face:'#6b5560'},FLK=[['floor2','art-floor-2-A.webp'],['walls2','art-walls-2-A2.webp']],floRas=re=>{for(const[k,f]of FLK)if(!ART[k]&&(re||!floRas[k])){floRas[k]=1;artLoad(k,f,floGo,()=>{floRas[k]=0;floGo()})}};
+/* Вход в грот из меню или песочницы ждёт пол и стены, чтобы не показать прежние. При ошибке загрузки вход открывается с тонами FL2 */
+let floW=null;function floGo(){if(FLK.some(([k])=>!ART[k]&&floRas[k]))return;const g=floW;floW=null;if(g)g()}
+function floWait(s,g,ld){if(s%4!==1||ART.floor2&&ART.walls2)return g();floW=g;if(ld){wake();LD.show(()=>floRas(1),()=>{floW=null});floW=()=>{g();requestAnimationFrame(LD.hide)}}floRas()}
 artLoad('wall1','art-wall-1.webp');
 artLoad('walls1','art-walls-1.webp');
 artLoad('torch1','art-torch-1.webp');
@@ -1149,23 +1149,25 @@ function branL(q,f,o,z){let s=o.vw;const lg=o.lag||0;if(!s){s=branNew(f);s.ra=o.
  else{tail(378,392);hair(420,235);pant[1]();pant[0]();skirt();inC(()=>P('chest',512,690));inP(()=>P('pelv',512,690));sash();free();upper();pad();fore();sword();head(V.b?'headb':'head')}
  q.restore()}
 // ---- Стены катакомб C: модули из art-walls-1.webp, только показ. Всё лежит снаружи игровой области, проходы r.d остаются пустыми, нет файла: прежний рисунок ----
-const WL={top:[6,6,601,229,2.92],bot:[6,241,600,97,2.92],lef:[6,344,99,316,2.92],rig:[111,344,99,316,2.92],cor:[613,6,174,274,3.62],pil:[793,6,128,292,3.48]}; // x, y, ширина, высота в файле, пикселей на единицу игры
-function wallsC(q,r){const im=ART.walls1,W=r.W,H=r.H,cx=W/2,cy=H/2,g=42,D=r.d; // g: половина прохода вместе с его обводкой
+const WLC={top:[6,6,601,229,2.92],bot:[6,241,600,97,2.92],lef:[6,344,99,316,2.92],rig:[111,344,99,316,2.92],cor:[613,6,174,274,3.62],pil:[793,6,128,292,3.48]}; // x, y, ширина, высота в файле, пикселей на единицу игры
+// Стены A2 грибного грота: те же модули и места, что у катакомб, картинка art-walls-2-A2.webp
+const WLG={top:[6,6,590,230,2.897],bot:[6,242,598,91,2.91],lef:[6,339,99,320,2.92],rig:[111,339,99,320,2.92],cor:[602,6,170,272,3.537],pil:[778,6,130,290,3.534]};
+function wallsC(q,r,im=ART.walls1,WL=WLC,dk='#0f2529',sh='6,22,26'){const W=r.W,H=r.H,cx=W/2,cy=H/2,g=42,D=r.d; // g: половина прохода вместе с его обводкой
  const put=(n,x,y)=>{const[a,b,w,h,k]=WL[n];q.drawImage(im,a,b,w,h,x,y,w/k,h/k)};
  // ряд целых модулей от a к b без растяжения: первый начинается ровно у a, лишнее срезается у b, где стоит угловой столб
  const run=(n,v,a,b,o)=>{const[X,Y,w,h,k]=WL[n],L=(v?h:w)/k,s=Math.sign(b-a);for(let p=a;(b-p)*s>.01;p+=L*s){const l=Math.min(L,(b-p)*s),t=l*k,u=s<0?(v?h:w)-t:0,d=s<0?p-l:p;v?q.drawImage(im,X,Y+u,w,t,o,d,w/k,l):q.drawImage(im,X+u,Y,t,h,d,o,l,h/k)}};
- const shade=(x,y,w,h,x0,y0,x1,y1,a)=>{const s=q.createLinearGradient(x0,y0,x1,y1);s.addColorStop(0,`rgba(6,22,26,${a})`);s.addColorStop(.45,`rgba(6,22,26,${a*.38})`);s.addColorStop(1,'rgba(6,22,26,0)');q.fillStyle=s;q.fillRect(x,y,w,h)};
+ const shade=(x,y,w,h,x0,y0,x1,y1,a)=>{const s=q.createLinearGradient(x0,y0,x1,y1);s.addColorStop(0,`rgba(${sh},${a})`);s.addColorStop(.45,`rgba(${sh},${a*.38})`);s.addColorStop(1,`rgba(${sh},0)`);q.fillStyle=s;q.fillRect(x,y,w,h)};
  q.save();q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';
  // тень от стен на полу
  shade(0,0,W,26,0,0,0,26,.62);shade(0,0,15,H,0,0,15,0,.5);shade(W-15,0,15,H,W,0,W-15,0,.5);shade(0,H-9,W,9,0,H,0,H-9,.42);
  // тёмная подложка под швами
- q.fillStyle='#0f2529';q.fillRect(0,-72,W,72);
+ q.fillStyle=dk;q.fillRect(0,-72,W,72);
  for(const[a,b]of D.s!=null?[[cx-g,0],[cx+g,W]]:[[cx,0],[cx,W]]){q.fillRect(Math.min(a,b)+1,H+3,Math.abs(b-a)-2,27);run('bot',0,a,b,H)}
- run('top',0,cx,0,2-229/2.92);run('top',0,cx,W,2-229/2.92);
+ const yt=2-WL.top[3]/WL.top[4];run('top',0,cx,0,yt);run('top',0,cx,W,yt);
  // пилястры: по сторонам двери и у краёв, мимо факелов
- for(const x of[...W>600?[W*.1,W*.9]:[],...D.n!=null?[cx-71,cx+71]:W>600?[W*.35,W*.65]:[cx]])put('pil',x-18.4,2-292/3.48);
+ for(const x of[...W>600?[W*.1,W*.9]:[],...D.n!=null?[cx-71,cx+71]:W>600?[W*.35,W*.65]:[cx]])put('pil',x-18.4,2-WL.pil[3]/WL.pil[4]);
  put('cor',-47,-84);put('cor',W-1,-84);
- for(const[n,x,d]of[['lef',-99/2.92,'w'],['rig',W,'e']])for(const[a,b]of D[d]!=null?[[cy-g,-41],[cy+g,H]]:[[cy,-41],[cy,H]])run(n,1,a,b,x);
+ for(const[n,x,d]of[['lef',-WL.lef[2]/WL.lef[4],'w'],['rig',W,'e']])for(const[a,b]of D[d]!=null?[[cy-g,-41],[cy+g,H]]:[[cy,-41],[cy,H]])run(n,1,a,b,x);
  put('cor',-47,H-35);put('cor',W-1,H-35);
  q.restore()}
 // ---- Декор A катакомб: черепа, кости, обломки и камни. Только рисунок пола, попадает в кэш комнаты до света; столкновений и правил у него нет ----
@@ -1198,14 +1200,15 @@ function decLay(r){const W=r.W,H=r.H,big=W>600,R=mulb((r.sd*2654435761^0x5dec0a)
 // первый проход до света, второй, слабый, после него: он возвращает кости их собственный цвет, чтобы рядом с огнём они не рыжели, а в углу не пропадали
 const DCK=[.5];
 function decor(q,r,a=1){const im=ART.decor1;q.save();q.globalAlpha=a;q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';for(const[i,x,y]of decLay(r)){const d=DEC[i];q.drawImage(im,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2]/5,d[3]/5)}q.restore()}
-function paintRoom(q,r,b){if(b===BIO[0]||b===BIO[1])floRas();const fl=b===BIO[1]&&!ART.floor2?FL2:b,R=mulb(r.sd),wc=b===BIO[0]&&ART.walls1;const Q=q,hid=wc&&ltOn()&&ART.floor1;if(hid){ltBase(q,r,b);q=(LT.nul=LT.nul||ltC(1,1)).getContext('2d')}q.fillStyle=b.wt;q.fillRect(-M,-M,r.W+2*M,r.H+2*M);if(!wc){q.fillStyle=b.w;rr(q,-30,-92,r.W+60,r.H+122,26);q.fill()}
- q.fillStyle=b.face;q.fillRect(0,-66,r.W,68);q.fillStyle=b.w;for(let y=0;y<3;y++)for(let x=-(y%2)*26;x<r.W;x+=52){if(R()<.8){q.globalAlpha=.34;q.fillRect(Math.max(0,x+1),-64+y*22,2.5,20)}q.globalAlpha=.34;q.fillRect(0,-66+y*22,r.W,2.5)}q.globalAlpha=1;
+function paintRoom(q,r,b){if(b===BIO[0]||b===BIO[1])floRas();const g2=b===BIO[1],fl=g2?FL2:b,R=mulb(r.sd),wc=g2?ART.walls2:b===BIO[0]&&ART.walls1;const Q=q,hid=wc&&ltOn()&&ART.floor1;if(hid){ltBase(q,r,b);q=(LT.nul=LT.nul||ltC(1,1)).getContext('2d')}q.fillStyle=b.wt;q.fillRect(-M,-M,r.W+2*M,r.H+2*M);if(!wc){q.fillStyle=fl.w;rr(q,-30,-92,r.W+60,r.H+122,26);q.fill()}
+ q.fillStyle=fl.face;q.fillRect(0,-66,r.W,68);q.fillStyle=fl.w;for(let y=0;y<3;y++)for(let x=-(y%2)*26;x<r.W;x+=52){if(R()<.8){q.globalAlpha=.34;q.fillRect(Math.max(0,x+1),-64+y*22,2.5,20)}q.globalAlpha=.34;q.fillRect(0,-66+y*22,r.W,2.5)}q.globalAlpha=1;
  if(b===BIO[0]&&ART.wall1&&!wc){q.save();try{const p=q.createPattern(ART.wall1,'repeat');p.setTransform(new DOMMatrix().translate(0,-68.5).scale(376/1024));q.fillStyle=p;q.fillRect(0,-66,r.W,68)}catch{}q.restore()}
+ if(g2){q.save();q.beginPath();q.rect(0,0,r.W,r.H);q.clip()}/* трещины плит не выходят на стены */
  q.fillStyle=fl.f;q.fillRect(0,0,r.W,r.H);const t=47;for(let y=0;y<r.H;y+=t)for(let x=0;x<r.W;x+=t){const w=Math.min(t,r.W-x)-3,h=Math.min(t,r.H-y)-3;if(w<4||h<4)continue;if(R()<.45){q.fillStyle=fl.f2;rr(q,x+1.5,y+1.5,w,h,5);q.fill()}q.strokeStyle=fl.l;q.lineWidth=2;q.globalAlpha=.55;rr(q,x+1,y+1,w+1,h+1,5);q.stroke();q.globalAlpha=1;
   if(R()<.09){q.beginPath();q.moveTo(x+8,y+10);q.lineTo(x+20,y+22);q.lineTo(x+17,y+34);q.stroke()}}
- q=Q;const fa=b===BIO[0]?ART.floor1:b===BIO[1]&&ART.floor2;if(fa){q.save();try{const p=q.createPattern(fa,'repeat');p.setTransform(new DOMMatrix().scale(376/1024));q.fillStyle=p;q.fillRect(0,0,r.W,r.H)}catch{}q.restore()}
+ if(g2)q.restore();q=Q;const fa=b===BIO[0]?ART.floor1:b===BIO[1]&&ART.floor2;if(fa){q.save();try{const p=q.createPattern(fa,'repeat');p.setTransform(new DOMMatrix().scale(376/1024));q.fillStyle=p;q.fillRect(0,0,r.W,r.H)}catch{}q.restore()}
  if(decOn(b))decor(q,r);else for(let i=0;i<14;i++){const x=20+R()*(r.W-40),y=20+R()*(r.H-40),k=G?G.stage%4:0;q.strokeStyle=INK;q.lineWidth=1.5;if(k===0){q.fillStyle='#e9dcc0';q.beginPath();q.ellipse(x,y,6,2,R()*3,0,TAU);q.fill();q.beginPath();q.ellipse(x+5,y+4,5,1.8,R()*3,0,TAU);q.fill()}else if(k===1){q.fillStyle=R()<.5?'#f2a65c':'#f3dfc0';q.beginPath();q.arc(x,y,3+R()*4,Math.PI,0);q.fill();q.fillRect(x-1.5,y,3,5)}else if(k===2){q.fillStyle='#e6f7f8';q.globalAlpha=.6;q.beginPath();q.ellipse(x,y,14+R()*14,5+R()*5,0,0,TAU);q.fill();q.globalAlpha=1}else{q.strokeStyle='#ff8a3c';q.lineWidth=2.5;q.globalAlpha=.8;q.beginPath();q.moveTo(x,y);q.lineTo(x+9,y+6);q.lineTo(x+15,y+2);q.lineTo(x+24,y+9);q.stroke();q.globalAlpha=1}}
- if(wc)wallsC(q,r);else{q.fillStyle='#12080c55';q.fillRect(0,0,r.W,14);q.fillRect(0,0,8,r.H)}
+ if(wc)g2?wallsC(q,r,wc,WLG,'#221b21','20,9,18'):wallsC(q,r);else{q.fillStyle='#12080c55';q.fillRect(0,0,r.W,14);q.fillRect(0,0,8,r.H)}
  const lt=wc&&ltOn();if(lt)try{ltBake(q,r);if(decOn(b))decor(q,r,DCK[0])}catch(e){LT.bad=1;cache=null;setTimeout(()=>cache=null)}
  for(const fx of r.W>600?[.2,.8]:[.18,.82]){const x=r.W*fx,g=q.createRadialGradient(x,-22,4,x,10,130);g.addColorStop(0,b.gl+'99');g.addColorStop(1,b.gl+'00');q.fillStyle=g;lt?0:wc?q.fillRect(x-130,-76,260,224):q.fillRect(x-130,-92,260,240);if(b===BIO[0]&&ART.torch1){q.save();q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(ART.torch1,x-127.5*28/256,-30.5-288*56/512,28,56);q.restore();continue}q.fillStyle='#3b2420';q.strokeStyle=INK;q.lineWidth=2.5;rr(q,x-4,-30,8,20,3);q.fill();q.stroke();q.fillStyle=b.gl;q.beginPath();q.moveTo(x,-52);q.quadraticCurveTo(x+11,-36,x,-28);q.quadraticCurveTo(x-11,-36,x,-52);q.fill();q.stroke()}
  if(wc)return;q.strokeStyle=INK;q.lineWidth=4;q.strokeRect(0,-68,r.W,r.H+70);q.lineWidth=3;q.beginPath();q.moveTo(0,0);q.lineTo(r.W,0);q.stroke()}
