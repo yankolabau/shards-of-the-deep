@@ -999,9 +999,9 @@ function rr(q,x,y,w,h,r){q.beginPath();q.roundRect(x,y,w,h,r)}
 /* Растровые текстуры. Пока файл не загружен или не загрузился, виден нарисованный кодом пол */
 const ART={};/* Повтор с тем же k идёт по новому адресу, иначе браузер ждёт прежний зависший запрос. er только у последнего */function artLoad(k,src,cb,er){const q=artLoad.q||(artLoad.q={});const im=new Image();im.src=src+(q[k]?'?'+Date.now():'');q[k]=im;im.decode().then(()=>{ART[k]=im;cache=null;if(cb)cb()}).catch(()=>{if(er&&q[k]===im)er()})}
 artLoad('floor1','art-floor-1.webp');
-/* Пол A, стены A2, двери A, колонна A и факел A «Грибного грота» (BIO[1]); решётки и герб у дверей общие с катакомбами. Грузятся сразу после меню; если не вышло, пробуют снова в каждой комнате первых двух этапов. FL2: спокойные тона новых пола и стен на случай, когда картинки нет */
-const FL2={f:'#73545b',f2:'#6d4f59',l:'#5c414b',w:'#43333c',face:'#6b5560'},FLK=[['floor2','art-floor-2-A.webp'],['walls2','art-walls-2-A2.webp'],['doors2','art-doors-2-A.webp'],['pillar2','art-pillar-2-A.webp'],['torch2','art-torch-2-A.webp'],['doorsB','art-doors-1.webp'],['doorsN','art-doors-1-north.webp']],floL=(k,f)=>{floRas[k]=1;artLoad(k,f,floGo,()=>{floRas[k]=0;floGo()})},floRas=re=>{for(const[k,f]of FLK)if(!ART[k]&&(re||!floRas[k]))floL(k,f)};
-/* Вход в грот из меню или песочницы ждёт пол, стены, двери, колонну и факел, чтобы не показать прежние. При ошибке загрузки вход открывается с тонами FL2 */
+/* Пол A, стены A2, двери A, колонна A, факел A и декор A2.2 «Грибного грота» (BIO[1]); решётки и герб у дверей общие с катакомбами. Грузятся сразу после меню; если не вышло, пробуют снова в каждой комнате первых двух этапов. FL2: спокойные тона новых пола и стен на случай, когда картинки нет */
+const FL2={f:'#73545b',f2:'#6d4f59',l:'#5c414b',w:'#43333c',face:'#6b5560'},FLK=[['floor2','art-floor-2-A.webp'],['walls2','art-walls-2-A2.webp'],['doors2','art-doors-2-A.webp'],['pillar2','art-pillar-2-A.webp'],['torch2','art-torch-2-A.webp'],['decor2','art-decor-2-A2-1.webp'],['doorsB','art-doors-1.webp'],['doorsN','art-doors-1-north.webp']],floL=(k,f)=>{floRas[k]=1;const o=(artLoad.q||{})[k];artLoad(k,f,floGo,()=>{floRas[k]=0;floGo()});if(o)o.src=''},floRas=re=>{for(const[k,f]of FLK)if(!ART[k]&&(re||!floRas[k]))floL(k,f)};
+/* Вход в грот из меню или песочницы ждёт пол, стены, двери, колонну, факел и декор, чтобы не показать прежние. При ошибке загрузки вход открывается с тонами FL2 */
 let floW=null;function floGo(){if(FLK.some(([k])=>!ART[k]&&floRas[k]))return;const g=floW;floW=null;if(g)g()}
 function floWait(s,g,ld){if(s%4!==1||FLK.every(([k])=>ART[k]))return g();floW=g;if(ld){wake();LD.show(()=>floRas(1),()=>{floW=null});floW=()=>{g();requestAnimationFrame(LD.hide)}}floRas()}
 artLoad('wall1','art-wall-1.webp');
@@ -1199,6 +1199,94 @@ function decLay(r){const W=r.W,H=r.H,big=W>600,R=mulb((r.sd*2654435761^0x5dec0a)
 // первый проход до света, второй, слабый, после него: он возвращает кости их собственный цвет, чтобы рядом с огнём они не рыжели, а в углу не пропадали
 const DCK=[.5];
 function decor(q,r,a=1){const im=ART.decor1;q.save();q.globalAlpha=a;q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';for(const[i,x,y]of decLay(r)){const d=DEC[i];q.drawImage(im,d[0],d[1],d[2],d[3],x-d[4],y-d[5],d[2]/5,d[3]/5)}q.restore()}
+// ---- Декор A2.2 «Грибного грота»: куртины из утверждённых рисунков листа A у стен и в углах, мох по швам плит. Только рисунок пола и подножия стен,
+// попадает в кэш комнаты; столкновений и правил у него нет. Место считается по номеру комнаты r.sd своим отдельным счётчиком, случайные числа
+// игры и сети не трогает. Нет файла: пол просто чистый
+// место в файле, 4 точки на единицу игры: красные грибы, фиолетовые, смесь, мшистый камень, грибница; шляпки 5-7, камешки 8-9, камни 10-12, мох 13-14, 15 одна грибница для кладки
+const DG=[[4,4,228,226],[236,4,169,187],[4,234,194,154],[4,392,165,122],[202,234,215,132],[351,392,112,92],[198,518,80,55],[282,518,67,45],[4,580,43,29],[51,580,30,19],[90,518,104,56],[4,518,82,58],[353,518,61,43],[85,580,29,16],[418,518,57,31],[173,392,174,108]],DGG={1:[[.61,.17,1],[.29,.45,.7],[.78,.55,.6]],2:[[.85,.37,.75]]};
+function decLay2(r){let cl=[0,0,0,1],cn=0;const W=r.W,H=r.H,D=r.d||{},big=W>600,R=mulb((r.sd*2654435761^0x6e07a1)>>>0),L=[],U=(a,b)=>a+R()*(b-a),one=a=>a[R()*a.length|0],mix=a=>{for(let i=a.length;i>1;){const j=R()*i--|0,t=a[i];a[i]=a[j];a[j]=t}return a};
+ const fx=big?[.2,.8]:[.18,.82],bx=(i,x,b,s)=>[x-DG[i][2]/8*s,b-DG[i][3]/4*s,x+DG[i][2]/8*s,b];
+ // герой входит в комнату здесь; в середине портал, у босса свободно и место его появления
+ const free=[[W/2,34,58],[W/2,H-24,58],[26,H/2,58],[W-26,H/2,58],[W/2,H*.72,46],[W/2,H/2,80]].concat(r.t==='chest'?[[W/2,H*.42,75]]:r.t==='boss'?[[W/2,H*.32,70]]:[]);
+ // грибница висит на кладке верхней стены: мимо факелов, арки и угловых столбов
+ const ok1=(x,b,s)=>{const w=DG[15][2]/8*s;return x-w>2&&x+w<W-2&&b-DG[15][3]/4*s>-62&&Math.abs(x-W/2)>95+w&&fx.every(f=>Math.abs(x-W*f)>17+w)};
+ // свободно ли место под рисунком целиком: проходы, входы, факелы, колонны, ловушки, ящики, сундук
+ const ok=(i,x,b,s)=>{const[l,t,g]=bx(i,x,b,s);if(l<-3||g>W+3||b>H+4||b<4||t<-44)return 0;
+  if(t<-5&&fx.some(f=>l<W*f+17&&g>W*f-17))return 0;
+  if(l<W/2+76&&g>W/2-76&&(t<96||b>H-88)||t<H/2+72&&b>H/2-72&&(l<90||g>W-90))return 0;
+  for(const[a,c,d]of free)if(hyp(Math.max(l-a,0,a-g),Math.max(t-c,0,c-b))<d)return 0;
+  for(const o of r.o){const k=o.r/24;if(l<o.x+27*k+8&&g>o.x-27*k-8&&b>o.y-54*k-6&&t<o.y+18*k+13)return 0}
+  for(const p of r.pr||[])if(p.k==='sp'?l<p.x+32&&g>p.x-32&&t<p.y+32&&b>p.y-32:l<p.x+27&&g>p.x-27&&b>p.y-40&&t<p.y+27)return 0;
+  return 1};
+ const put=(i,x,b,s,f=0,n=0)=>(n||b>DG[i][3]/4*s)&&ok(i,x,b,s)?L.push([i,Math.round(x*4)/4,Math.round(b*4)/4,s,f,n,cl[0],cl[1],cl[2],cl[3]]):0,fl=()=>R()<.5?1:0;
+ // Куртина. w: 0 верхняя стена, 1 нижняя, 2 левая, 3 правая; u место вдоль стены, e: +1 или -1, куда она вытянута, k главный гриб. Точка стены (p вдоль, v от стены)
+ const clump=(w,u,e,k,z)=>{const s0=z*(k===0?U(.88,1.04):k===1?U(1.08,1.28):k===3?U(.95,1.12):U(.98,1.16)),wd=DG[k][2]/4*s0,ht=DG[k][3]/4*s0,n=w===0;
+  // нижний край рисунка на расстоянии v от своей стены
+  const at=(i,p,v,s)=>w===0?[p,v+DG[i][3]/4*s*.12]:w===1?[p,H+3-v]:[w===2?DG[i][2]/8*s-3+v:W-DG[i][2]/8*s+3-v,p],go=(i,p,v,s,f=0)=>{const[x,b]=at(i,p,v,s);return put(i,x,b,s,f,n?1:0)};
+  const v0=n?U(9,14):U(-1,3),wide=w<2?wd:ht;cl=[++cn,1,w,e];if(!go(k,u,v0,s0)){cl=[0,0,0,1];return 0}cl[1]=0;
+  const m=[];let a=e*wide*U(.5,.6);
+  // спутник пониже, наполовину за главным
+  if(k!==3&&R()<.85){const c=one(k===0?[1,2,1]:k===1?[2,0,2]:[1,0,3]),s=U(.62,.82)*z*(c===3?.9:1),q=(w<2?DG[c][2]:DG[c][3])/8*s;cl[1]=2;if(go(c,u+a+e*q*.62,n?U(7,10):U(0,3),s))a+=e*q*1.45;cl[1]=0}
+  else if(R()<.7){const c=one([1,2]),s=U(.6,.76)*z,q=(w<2?DG[c][2]:DG[c][3])/8*s;cl[1]=2;if(go(c,u+a+e*q*.5,n?U(6,9):U(0,3),s))a+=e*q*1.35;cl[1]=0}
+  // грибница и камни у подножия, стелются от куртины в комнату и вдоль стены
+  if(R()<.8)go(4,u+a*U(.35,.8),n?U(13,21):U(0,6),U(.68,.95)*z,fl());
+  go(one([10,11,12,10]),u-e*wide*U(.38,.52),n?U(10,17):U(0,6),U(.85,1.15)*z,fl());if(R()<.6)go(one([11,12]),u+a+e*U(4,12),n?U(8,15):U(0,7),U(.7,1)*z,fl());
+  // мох вдоль шва стены и пола: чем дальше от куртины, тем мельче и реже
+  for(const[d,c]of[[e,4+R()*3|0],[-e,2+R()*3|0]]){let p=u+(d===e?a:d*wide*.5);for(let j=0;j<c;j++){const i=one([14,14,13]),s=U(1.05,1.45)*(1-j*.09)*z;go(i,p,n?U(5,9):U(-1,4),s,fl());p+=d*DG[i][2]/4*s*U(.55,.95)+d*j*U(0,4)}}
+  // хвост: шляпка или камешек
+  if(R()<.75)go(one([5,6,7]),u+a+e*U(14,34),n?U(9,20):U(2,11),U(.85,1.1)*z,fl());for(let j=0;j<2;j++)if(R()<.7)go(one([8,9]),u+U(-1,1)*(wide+26),n?U(9,26):U(3,16),U(.9,1.2)*z,fl());
+  // мох по ближним горизонтальным швам плит (шаг пола 47)
+  for(let j=0,c=2+R()*3|0;j<c;j++){const d=1+(R()*1.6|0);let x,y;if(w<2){y=47*(n?d:Math.floor(H/47)+1-d)-1+U(-1,1);x=u+U(-.9,1.2)*e*(wide+14)}else{y=47*Math.round((u+U(-50,50))/47)-1;x=w===2?U(12,66):W-U(12,66)}for(let q=0,m=1+R()*2.4|0;q<m;q++){const i=one([13,13,14]),s=U(.95,1.35);put(i,x,y+3,s,fl());x+=DG[i][2]/4*s*U(.7,1)}}
+  cl=[0,0,0,1];return 1};
+ const kind=mix([0,1,2]),sm=big?1:.86;let kn=0;
+ // углы: куртина вытянута вдоль верхней или нижней стены, на соседней стене её продолжение
+ const n=big?3+(R()<.5):2+(R()<.6);let c=0;for(const[a,b]of mix([[0,0],[1,0],[0,1],[1,1]]))if(c<n)for(let t=0;t<7;t++){const k=t>4?3:kind[kn%3],h=DG[k][2]/8*(b?.98:1);if(clump(b,a?W-h-U(0,8+t*5):h+U(0,8+t*5),a?-1:1,k,sm*(t>2?.86:1))){kn++;c++;
+   let y=b?H-U(46,62):U(44,60);for(let j=0,m=3+R()*3|0;j<m;j++){const i=j?one([13,14,14,12]):one([10,11,14]),s=U(.8,1.2);put(i,a?W-DG[i][2]/8*s+2-U(0,3):DG[i][2]/8*s-2+U(0,3),y,s,fl());y+=(b?-1:1)*U(6,17)}break}}
+ // вдоль стен между углом и проходом
+ const m=big?2+(R()<.5):R()<.45?1:0,S=mix([0,1,2,3,0,1]);for(let j=0,q=0;j<6&&q<m;j++){const s=S[j],k=s>1?one([1,2,2,3]):R()<.22?3:kind[kn%3];for(let t=0;t<7;t++){const f=(s<2?W:H)*one(s<2?[.29,.33,.67,.71]:[.24,.78])+U(-22,22);if(L.some(p=>p[0]<4&&hyp(p[1]-(s<2?f:s===2?0:W),p[2]-(s===0?0:s===1?H:f))<118))continue;if(clump(s,f,fl()?1:-1,k,s>1?.86*sm:sm*U(.86,.98))){kn++;q++;break}}}
+ // на полу: редкая низкая мелочь на швах, без грибов в рост, чтобы её не спутать с препятствием
+ const p=big?1+(R()<.5):0;for(let j=0,q=0;j<30&&q<p;j++){const x=U(96,W-96),y=47*(2+(R()*(H/47-3)|0))-1,i=one([4,6,5]),s=i===4?U(.66,.8):U(.8,.95);if(L.some(o=>hyp(o[1]-x,o[2]-y)<115)||!put(i,x,y+(i===4?12:5),s,fl()))continue;q++;const e=fl()?1:-1;put(14,x+e*U(9,15),y+(i===4?12:5)+U(0,2),U(.95,1.25),fl());put(13,x+e*U(22,30),y+4,U(1,1.4),fl());if(R()<.6)put(one([9,13]),x-e*U(18,32),y+U(3,9),U(.9,1.2),fl())}
+ // Разнообразие поверх мест A2: свой второй счётчик V, поэтому главные грибы остаются на прежних местах и прежнего размера. Число предметов то же, кроме грибницы на кладке
+ const V=mulb((r.sd*1597334677^0x2a21d3)>>>0),v=(a,b)=>a+V()*(b-a),pk=a=>a[V()*a.length|0],fits=(p,i,x,b,s)=>(p[5]||b>DG[i][3]/4*s)&&ok(i,x,b,s);
+ const used={},turn=[],swap={10:[10,11,12,6],11:[11,12,10,7],12:[12,11,8,7],5:[5,6,7],6:[6,7,5,11],7:[7,6,12],8:[8,9,12],9:[9,8,13],13:[13,13,14,9],14:[14,14,13]};
+ for(let c=1;c<=cn;c++){const Q=L.filter(p=>p[6]===c),a=Q.find(p=>p[7]===1),b=Q.find(p=>p[7]===2);if(!a)continue;
+  // главный гриб смотрит то в одну, то в другую сторону; одинаковые виды в комнате чередуются
+  a[4]=turn[a[0]]==null?V()<.5?1:0:1-turn[a[0]];turn[a[0]]=a[4];
+  // спутник: пара «главный и спутник» по возможности не повторяется, размер на глаз прежний, расстояние чуть другое
+  if(b){const sz=Math.max(DG[b[0]][2],DG[b[0]][3])*b[3],al=[0,1,2,3].filter(i=>i!==a[0]).sort((i,j)=>(used[a[0]+'-'+i]||0)-(used[a[0]+'-'+j]||0)+(V()-.5)*.9);
+   for(const i of al){const s=sz/Math.max(DG[i][2],DG[i][3])*v(.9,1.1)*(i===3?.86:1),d=v(-5,4),x=b[1]+(b[8]<2?d*b[9]:0)+(b[8]===2?1:b[8]===3?-1:0)*(DG[i][2]*s-DG[b[0]][2]*b[3])/8,y=b[2]+(b[8]>1?d*b[9]:0);if(fits(b,i,x,y,s)){b[0]=i;b[1]=x;b[2]=y;b[3]=s;break}}
+   b[4]=V()<.5?1:0;const k=a[0]+'-'+b[0];used[k]=(used[k]||0)+1}
+  // грибница на кладке: только у верхней стены и не у каждой куртины
+  if(a[5]&&V()<.6)for(let t=0;t<5;t++){const s=v(.8,1.1),x=a[1]+(t%2?-1:1)*v(24,46),y=v(-12,-5);if(ok1(x,y,s)){L.push([15,x,y,s,V()<.5?1:0,1,c,3,0,1]);break}}}
+ // камни, мох и шляпки: иногда другой такой же по размеру предмет, немного другой размер и расстояние
+ for(const p of L){if(p[0]<5||p[0]===15){if(p[0]===4)p[4]=V()<.5?1:0;continue}const i=V()<.5?pk(swap[p[0]]):p[0],k=DG[p[0]][2]/DG[i][2],s=p[3]*Math.min(1.25,Math.max(.8,Math.sqrt(k)))*v(.88,1.12),x=p[1]+v(-4,4),y=p[2]+(p[8]<2&&p[6]?v(-1,1.5):0);if(fits(p,i,x,y,s)){p[0]=i;p[1]=x;p[2]=y;p[3]=s}p[4]=V()<.5?1:0}
+ // A2.2: места и виды A2.1 выше не меняются. Третий счётчик J добавляет к куртине немного мха и камешков: на шве стены и пола позади неё и у самого основания, чтобы край не читался вырезанным
+ const J=mulb((r.sd*842502087^0x51f3b7)>>>0),j=(a,b)=>a+J()*(b-a);
+ for(let c=1;c<=cn;c++){const a=L.find(p=>p[6]===c&&p[7]===1);if(!a)continue;const w=DG[a[0]][2]/8*a[3],N=a[5],add=(i,x,y,s)=>{if((N||y>DG[i][3]/4*s)&&ok(i,x,y,s))L.push([i,x,y,s,J()<.5?1:0,N,c,4,a[8],a[9]])};
+  // грибница на кладке подходит ближе к своей куртине
+  for(const p of L)if(p[0]===15&&p[6]===c){const x=p[1]+(p[1]<a[1]?1:-1)*10;if(ok1(x,p[2],p[3]))p[1]=x}
+  for(const e of[-1,1]){if(a[8]<2)add(J()<.7?14:13,a[1]+e*w*j(.5,.95),N?j(2.5,4.5):a[2]-j(0,2),j(.9,1.2));add(J()<.62?13:J()<.6?9:14,a[1]+e*w*j(.2,.75),a[2]+j(.6,2.2),j(.75,1))}}
+ return L.sort((a,b)=>a[2]-b[2])}
+// Цвет и тени A2.2. Утверждённая картинка не меняется: один раз на загрузку из неё делается приглушённая копия под камень грота и мягкие силуэты для теней.
+// Прозрачность рисунков прежняя, размытия у самих рисунков нет. DGC: у каждого рисунка [сколько от его цвета уходит, в какой тон]; тон чуть холоднее камня, тепло даёт свет факела комнаты
+const DGC=i=>i===15?[.5,'74,56,66']:i===4?[.46,'58,46,54']:i>4&&i<8?[.46,'70,50,50']:i===1?[.45,'58,48,66']:i<4?[.42,'56,46,58']:[.34,'56,48,58'],DGP=5;
+function decGr(im){if(decGr.im===im)return decGr;const cv=(w,h)=>{const o=document.createElement('canvas');o.width=w;o.height=h;return o},mk=o=>{const A=cv(im.width,im.height),q=A.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';
+ DG.forEach(([x,y,w,h],i)=>{const[k,c]=DGC(i);q.fillStyle=`rgba(${o||c},${k})`;q.fillRect(x-1,y-1,w+2,h+2);if(i===15)return;/* у основания темнее: там стена и пол закрывают свет */const g=q.createLinearGradient(0,y+h*(i<5?.52:.3),0,y+h);g.addColorStop(0,'rgba(36,24,34,0)');g.addColorStop(1,`rgba(36,24,34,${i<5?.4:.3})`);q.fillStyle=g;q.fillRect(x-1,y-1,w+2,h+2)});return A},A=mk(),B=mk('128,80,54');
+ // силуэты: 2 точки на единицу, край смягчён на две единицы
+ const P=DGP*2;let X=0,H=0;const C=DG.map(([,,w,h])=>{const o=[X,Math.ceil(w/2)+2*P,Math.ceil(h/2)+2*P];X+=o[1];H=Math.max(H,o[2]);return o}),S=cv(X,H),s=S.getContext('2d');s.globalCompositeOperation='lighter';
+ const N=[.06,.24,.4,.24,.06];DG.forEach(([x,y,w,h],i)=>{for(let a=0;a<5;a++)for(let b=0;b<5;b++){s.globalAlpha=N[a]*N[b];s.drawImage(im,x,y,w,h,C[i][0]+P+(a-2)*1.8,P+(b-2)*1.8,w/2,h/2)}});
+ s.globalAlpha=1;s.globalCompositeOperation='source-in';s.fillStyle='#22141f';s.fillRect(0,0,X,H);decGr.im=im;decGr.A=A;decGr.B=B;decGr.S=S;decGr.C=C;return decGr}
+// n=0: лежит на полу, рисуется до стен; n=1: стоит у подножия верхней стены, рисуется после неё. Свет факелов ложится сверху так же, как на камень
+function decor2(q,r,n,t){const im=ART.decor2;if(!im||G.moba)return;const Z=decGr(im),L=decLay2(r).filter(p=>!!p[5]===!!n),fx=r.W>600?[.2,.8]:[.18,.82],g=(x,y,a,b,c,o)=>{q.save();q.translate(x,y);q.scale(1,b/a);const e=q.createRadialGradient(0,0,0,0,0,a);e.addColorStop(0,`rgba(${c},${o})`);e.addColorStop(.5,`rgba(${c},${o*.55})`);e.addColorStop(1,`rgba(${c},0)`);q.fillStyle=e;q.fillRect(-a,-a,2*a,2*a);q.restore()},
+  // силуэт рисунка как тень: x,y точка опоры, k наклон, v высота (меньше нуля: ложится на пол к зрителю), o сила
+  sh=(i,x,y,s,f,k,v,o)=>{const[X,w,h]=Z.C[i],m=s/2;q.save();q.globalAlpha=o;q.transform(1,0,k*(v<0?-1:1),v,x,y);if(f)q.scale(-1,1);q.drawImage(Z.S,X,0,w,h,-w/2*m,-(h-DGP*2)*m,w*m,h*m);q.restore()};
+ q.save();if(n){q.beginPath();q.rect(0,-66,r.W,r.H+66);q.clip()}q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';
+ // t: проход после света факелов. Только у самих факелов возвращает рисунку чёткость, в тёплом тоне
+ if(t)for(const[i,x,y,s,f]of L){if(i===15)continue;const d=DG[i],w=d[2]/4*s,h=d[3]/4*s,o=.85*clamp(1.4-Math.min(...fx.map(k=>hyp(x-k*r.W,y-h/2-10)))/130,0,1);if(!o)continue;q.globalAlpha=o;q.save();q.translate(x,0);if(f)q.scale(-1,1);q.drawImage(Z.B,d[0],d[1],d[2],d[3],-w/2,y-h,w,h);q.restore()}
+ else{for(const[i,x,y,s,f]of L)if(i<5){const w=DG[i][2]/8*s,t=r.W*(x<r.W/2?fx[0]:fx[1]),k=clamp((x-t)/170,-.45,.45);g(x,y-w*.12,w*1.4,w*.55,'34,18,28',.3);if(n)sh(i,x+k*7,y-1,s*1.05,f,0,1,.34);/* на кладке позади */sh(i,x,y-DG[i][3]/4*s*.1,s,f,-k,-.25,.42)/* на полу, от факела */}
+ for(const[i,x,y,s]of L)for(const[u,v,k]of DGG[i]||[])g(x+(u-.5)*DG[i][2]/4*s,y-(1-v)*DG[i][3]/4*s,26*k*s,23*k*s,'122,84,176',.13);
+ for(const[i,x,y,s,f]of L){const d=DG[i],w=d[2]/4*s,h=d[3]/4*s;if(i>4&&i<15)sh(i,x,y+.2,s*.9,f,0,.9,.64);else if(i<5)g(x,y-Math.min(h*.1,3),w*.54,Math.max(2.5,Math.min(w*.15,h*.4)),'28,14,24',.5);q.globalAlpha=i===15?.6:1;q.save();q.translate(x,0);if(f)q.scale(-1,1);q.drawImage(Z.A,d[0],d[1],d[2],d[3],-w/2,y-h,w,h);q.restore();q.globalAlpha=1}}
+ q.restore()}
 function paintRoom(q,r,b){if(b===BIO[0]||b===BIO[1])floRas();const g2=b===BIO[1],fl=g2?FL2:b,R=mulb(r.sd),wc=g2?ART.walls2:b===BIO[0]&&ART.walls1;const Q=q,hid=wc&&ltOn()&&ART.floor1;if(hid){ltBase(q,r,b);q=(LT.nul=LT.nul||ltC(1,1)).getContext('2d')}q.fillStyle=b.wt;q.fillRect(-M,-M,r.W+2*M,r.H+2*M);if(!wc){q.fillStyle=fl.w;rr(q,-30,-92,r.W+60,r.H+122,26);q.fill()}
  q.fillStyle=fl.face;q.fillRect(0,-66,r.W,68);q.fillStyle=fl.w;for(let y=0;y<3;y++)for(let x=-(y%2)*26;x<r.W;x+=52){if(R()<.8){q.globalAlpha=.34;q.fillRect(Math.max(0,x+1),-64+y*22,2.5,20)}q.globalAlpha=.34;q.fillRect(0,-66+y*22,r.W,2.5)}q.globalAlpha=1;
  if(b===BIO[0]&&ART.wall1&&!wc){q.save();try{const p=q.createPattern(ART.wall1,'repeat');p.setTransform(new DOMMatrix().translate(0,-68.5).scale(376/1024));q.fillStyle=p;q.fillRect(0,-66,r.W,68)}catch{}q.restore()}
@@ -1206,11 +1294,11 @@ function paintRoom(q,r,b){if(b===BIO[0]||b===BIO[1])floRas();const g2=b===BIO[1]
  q.fillStyle=fl.f;q.fillRect(0,0,r.W,r.H);const t=47;for(let y=0;y<r.H;y+=t)for(let x=0;x<r.W;x+=t){const w=Math.min(t,r.W-x)-3,h=Math.min(t,r.H-y)-3;if(w<4||h<4)continue;if(R()<.45){q.fillStyle=fl.f2;rr(q,x+1.5,y+1.5,w,h,5);q.fill()}q.strokeStyle=fl.l;q.lineWidth=2;q.globalAlpha=.55;rr(q,x+1,y+1,w+1,h+1,5);q.stroke();q.globalAlpha=1;
   if(R()<.09){q.beginPath();q.moveTo(x+8,y+10);q.lineTo(x+20,y+22);q.lineTo(x+17,y+34);q.stroke()}}
  if(g2)q.restore();q=Q;const fa=b===BIO[0]?ART.floor1:b===BIO[1]&&ART.floor2;if(fa){q.save();try{const p=q.createPattern(fa,'repeat');p.setTransform(new DOMMatrix().scale(376/1024));q.fillStyle=p;q.fillRect(0,0,r.W,r.H)}catch{}q.restore()}
- if(decOn(b))decor(q,r);else for(let i=0;i<14;i++){const x=20+R()*(r.W-40),y=20+R()*(r.H-40),k=G?G.stage%4:0;q.strokeStyle=INK;q.lineWidth=1.5;if(k===0){q.fillStyle='#e9dcc0';q.beginPath();q.ellipse(x,y,6,2,R()*3,0,TAU);q.fill();q.beginPath();q.ellipse(x+5,y+4,5,1.8,R()*3,0,TAU);q.fill()}else if(k===1){q.fillStyle=R()<.5?'#f2a65c':'#f3dfc0';q.beginPath();q.arc(x,y,3+R()*4,Math.PI,0);q.fill();q.fillRect(x-1.5,y,3,5)}else if(k===2){q.fillStyle='#e6f7f8';q.globalAlpha=.6;q.beginPath();q.ellipse(x,y,14+R()*14,5+R()*5,0,0,TAU);q.fill();q.globalAlpha=1}else{q.strokeStyle='#ff8a3c';q.lineWidth=2.5;q.globalAlpha=.8;q.beginPath();q.moveTo(x,y);q.lineTo(x+9,y+6);q.lineTo(x+15,y+2);q.lineTo(x+24,y+9);q.stroke();q.globalAlpha=1}}
- if(wc)g2?wallsC(q,r,wc,WLG,'#221b21','20,9,18'):wallsC(q,r);else{q.fillStyle='#12080c55';q.fillRect(0,0,r.W,14);q.fillRect(0,0,8,r.H)}
+ if(decOn(b))decor(q,r);else if(g2)decor2(q,r,0);else for(let i=0;i<14;i++){const x=20+R()*(r.W-40),y=20+R()*(r.H-40),k=G?G.stage%4:0;q.strokeStyle=INK;q.lineWidth=1.5;if(k===0){q.fillStyle='#e9dcc0';q.beginPath();q.ellipse(x,y,6,2,R()*3,0,TAU);q.fill();q.beginPath();q.ellipse(x+5,y+4,5,1.8,R()*3,0,TAU);q.fill()}else if(k===2){q.fillStyle='#e6f7f8';q.globalAlpha=.6;q.beginPath();q.ellipse(x,y,14+R()*14,5+R()*5,0,0,TAU);q.fill();q.globalAlpha=1}else{q.strokeStyle='#ff8a3c';q.lineWidth=2.5;q.globalAlpha=.8;q.beginPath();q.moveTo(x,y);q.lineTo(x+9,y+6);q.lineTo(x+15,y+2);q.lineTo(x+24,y+9);q.stroke();q.globalAlpha=1}}
+ if(wc)g2?(wallsC(q,r,wc,WLG,'#221b21','20,9,18'),decor2(q,r,1)):wallsC(q,r);else{q.fillStyle='#12080c55';q.fillRect(0,0,r.W,14);q.fillRect(0,0,8,r.H)}
  const lt=wc&&ltOn();if(lt)try{ltBake(q,r);if(decOn(b))decor(q,r,DCK[0])}catch(e){LT.bad=1;cache=null;setTimeout(()=>cache=null)}
  for(const fx of r.W>600?[.2,.8]:[.18,.82]){const x=r.W*fx,g=q.createRadialGradient(x,-22,4,x,10,130);g.addColorStop(0,b.gl+'99');g.addColorStop(1,b.gl+'00');q.fillStyle=g;lt?0:wc?q.fillRect(x-130,-76,260,224):q.fillRect(x-130,-92,260,240);const ta=g2?ART.torch2:b===BIO[0]&&ART.torch1;if(ta){q.save();q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(ta,x-(g2?14:127.5*28/256),-30.5-288*56/512,28,56);q.restore();continue}if(g2){/* картинки факела ещё нет: простая чаша на камне в тонах грота */q.lineWidth=2;rr(q,x-7,-38,14,28,3);ol(q,'#6b5560',2);pa(q,[x-8,-33,x+8,-33,x+4,-22,x-4,-22]);ol(q,'#7a5a42',2);q.beginPath();q.moveTo(x,-52);q.quadraticCurveTo(x+9,-39,x,-33);q.quadraticCurveTo(x-9,-39,x,-52);ol(q,'#dc9a56',2);continue}q.fillStyle='#3b2420';q.strokeStyle=INK;q.lineWidth=2.5;rr(q,x-4,-30,8,20,3);q.fill();q.stroke();q.fillStyle=b.gl;q.beginPath();q.moveTo(x,-52);q.quadraticCurveTo(x+11,-36,x,-28);q.quadraticCurveTo(x-11,-36,x,-52);q.fill();q.stroke()}
- if(wc)return;q.strokeStyle=INK;q.lineWidth=4;q.strokeRect(0,-68,r.W,r.H+70);q.lineWidth=3;q.beginPath();q.moveTo(0,0);q.lineTo(r.W,0);q.stroke()}
+ if(g2){decor2(q,r,0,1);decor2(q,r,1,1)}if(wc)return;q.strokeStyle=INK;q.lineWidth=4;q.strokeRect(0,-68,r.W,r.H+70);q.lineWidth=3;q.beginPath();q.moveTo(0,0);q.lineTo(r.W,0);q.stroke()}
 const ol=(q,f,w=3)=>{q.fillStyle=f;q.fill();q.lineWidth=w;q.strokeStyle=INK;q.stroke()};
 const el=(q,x,y,a,b=a,r=0)=>{q.beginPath();q.ellipse(x,y,a,b,r,0,TAU)};
 const pa=(q,s)=>{q.beginPath();for(let i=0;i<s.length;i+=2)i?q.lineTo(s[i],s[i+1]):q.moveTo(s[i],s[i+1]);q.closePath()};
