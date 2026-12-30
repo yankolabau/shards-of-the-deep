@@ -1592,7 +1592,7 @@ function kinPre(r,z,D){KIT++;const gl=kinGL();if(G.moba||!gl&&!ART.king){KIL=[];
  for(const e of KIL)if(e.dead&&KIS.get(e))KIC.push({e:{x:e.x,y:e.y,z:0,z0:e.z||0,a:e.a,rg:e.rg,sq:e.sq,sa:e.sa,fl:e.fl||0,ph:e.ph,act:null,st:0},s:KIS.get(e),t:0});
  KIL=E.filter(e=>e.k==='boss'&&e.b===0&&!e.dead);KIC=KIC.filter(o=>o.t<2.5);if(!KIL.length&&!KIC.length&&!KIX.length)return;
  const go=(e,o)=>{let s=KIS.get(e)||o&&o.s;if(!s)KIS.set(e,s={m:null});s.on=KIT;if(!s.m)s.m=KIn?KIn.mk():kinMk();const m=s.m;if(o){e.fl=Math.max(0,e.fl-dt);e.z=e.z0*Math.max(0,1-o.t/.16)**2}if(KIn){const f=m.fresh;KIn.tick(m,e,dt,o?o.t:null);if(m.ev.length&&!f)kinEv(s,e);if(o&&!o.k&&o.t>.24){o.k=1;kinSp(e.x,e.y+30,16,40,34,.6,{r0:58});wave1(m)}}
-  if(gl){if(dt>0||!s.t||s.z!==z){const w=performance.now();s.t=KIn.render(BMn,KIn.pose(m,{fl:e.fl>0?.5:0}),z);ARG++;s.z=z;KIW+=(Math.min(60,performance.now()-w)-KIW)*.04;if(++KIK>90&&KIW>10&&ARA)kinRas()}}else kinAlt(s,e,o?o.t:null)};
+  if(gl){if(dt>0||!s.t||s.z!==z||LAYx()){const w=performance.now();s.t=KIn.render(BMn,KIn.pose(m,{fl:e.fl>0?.5:0}),z);ARG++;s.z=z;KIW+=(Math.min(60,performance.now()-w+LAYs(1))-KIW)*.04;if(++KIK>90&&KIW>10&&ARA)kinRas()}}else kinAlt(s,e,o?o.t:null)};
  const f=()=>{for(const e of KIL)go(e);for(const o of KIC)go(o.e,o)};if(gl){if(!kinTry(f))return kinPre(r,z,D)}else f();
  for(const o of KIC)D.push([o.e.y,()=>kinD(c,o.e,o.s,o.t)]);for(const o of KIX)if(o.w||o.b)D.push([o.w?o.y-90:o.y+6,()=>kinFx(c,o)]);else{D.push([o.y-34,()=>kinFx(c,o,-1)]);D.push([o.y+4,()=>kinFx(c,o,1)])}}
 // без king-man.js кадры стоят почти без пружин
@@ -1843,7 +1843,7 @@ const heroV=(e,f,h)=>h==='mira'?mirOn()?mirV(e,f):null:h==='grox'&&grxOn()?grxV(
 // сторона дуги удара на экране: правая рука ведёт справа налево, левая обратно
 const mirSd=()=>{const s=MIS.get(P);if(!s||!mirOn())return P.side;return s.m.ty==='B'||!MIn&&s.a.ty===18?1:-1};
 // картинка кадра: рисуется заново, только если поза или масштаб изменились
-function mirIm(s,z,o){if(s.im&&Math.abs(s.z/z-1)<.02&&s.fl===o.fl&&s.bl===o.bl)return s.im;const w=performance.now(),p=MIn.pose(s.m,o);s.im=MIn.render(BMn,p,o,z,s.cv);s.cv=s.im.c;s.z=z;s.fl=o.fl;s.bl=o.bl;ARG++;MIQ+=performance.now()-w;return s.im}
+function mirIm(s,z,o){if(s.im&&Math.abs(s.z/z-1)<.02&&s.fl===o.fl&&s.bl===o.bl&&!(s.im.ep&&s.im.ep!==BMn.lay.ep))return s.im;const w=performance.now(),p=MIn.pose(s.m,o);s.im=MIn.render(BMn,p,o,z,s.cv);if(!s.im.ep)s.cv=s.im.c;s.z=z;s.fl=o.fl;s.bl=o.bl;ARG++;MIQ+=performance.now()-w;return s.im}
 const mirZ=q=>{const t=q.getTransform();return hyp(t.a,t.b)};
 // неподвижные виды: списки героев, копии-призраки. Снимок хранится по направлению и масштабу
 function mirSt(f,run,gh,z){const d=((Math.round(f/(TAU/16))%16)+16)%16,k=d+'|'+run+'|'+gh+'|'+Math.round(z*4);let i=MIX[k];if(!i){if((MIX.n=(MIX.n||0)+1)>90){for(const j in MIX)delete MIX[j]}const s=MIn.mk(),a=d*TAU/16;MIn.tick(s,{},a,0);if(run)for(let j=0;j<44+run*9;j++)MIn.tick(s,{},a,1/120,0,[188*Math.cos(a),188*Math.sin(a)]);else for(let j=0;j<30;j++)MIn.tick(s,{},a,1/60,0,[0,0]);i=MIX[k]=MIn.render(BMn,MIn.pose(s),{gh:gh?1:0},z);ARG++}return i}
@@ -1861,12 +1861,12 @@ function mirAltH(q,i,al){const k=1/MIF[0],j=i*6;if(!MIF[j+3])return;q.drawImage(
 function mirW(q,i){const w=mirW.k||(mirW.k=document.createElement('canvas')),b=w.getContext('2d');w.width=w.height=276;b.translate(138,180);b.scale(3,3);mirAltH(b,i);b.globalCompositeOperation='source-atop';b.fillStyle='#ffffff99';b.fillRect(-50,-62,100,100);q.drawImage(w,-46,-60,92,92)}
 function mirH(q,x,y,f,o){if(!mirOn())return false;if(q!==c)f+=Math.cos(f)<0?-.42:.42;   // в меню и списках чуть развёрнута к зрителю
  const gl=mirGL(),live=o.vw||(o.t!=null||o.swm&&o.side?mirPre(q,f,o):null),m=live&&live.m;
- if(!o.ns){const r=gl&&m?MIn.shade(m):16;shd(q,x,y+12+(gl&&m?MIn.shY(m):0),r)}
+ if(!o.ns&&!HOT){const r=gl&&m?MIn.shade(m):16;shd(q,x,y+12+(gl&&m?MIn.shY(m):0),r)}
  q.save();q.translate(x,y);const al=o.al??1;if(o.al)q.globalAlpha=o.al;else if(gl&&m&&m.al<1)q.globalAlpha*=m.al;
- const ok=gl&&mirTry(()=>{let i;if(live){const p=MIP.get(q.canvas),bl=Math.round(20*Math.max(.38*(m.gw||0),m.ks&&m.ty==='C'&&m.t<.05?.55*clamp((m.t+.13)/.1,0,1):0,m.cr<.22?.9*Math.sin(Math.PI*m.cr/.22):0))/20;i=mirIm(live,mirZ(q),{fl:o.flash>0&&!(m.dn>.12)?.6:0,bl,flick:o.t!=null&&p?p.fk:null})}else i=mirSt(f,o.al&&o.amp?1+(o.walk*2|0)%4:0,o.al?1:0,mirZ(q));MIn.put(q,i);return 1});
+ const ok=gl&&mirTry(()=>{let i;if(HOT&&!live)return 1;if(live){const p=MIP.get(q.canvas),bl=Math.round(20*Math.max(.38*(m.gw||0),m.ks&&m.ty==='C'&&m.t<.05?.55*clamp((m.t+.13)/.1,0,1):0,m.cr<.22?.9*Math.sin(Math.PI*m.cr/.22):0))/20;i=mirIm(live,mirZ(q),{fl:o.flash>0&&!(m.dn>.12)?.6:0,bl,flick:o.t!=null&&p?p.fk:null})}else i=mirSt(f,o.al&&o.amp?1+(o.walk*2|0)%4:0,o.al?1:0,mirZ(q));HOT||MIn.put(q,i);return 1});if(HOT){q.restore();return true}
  if(!ok&&ART.miram){const i=live&&live.a.i!=null?live.a.i:(((Math.round(f/(TAU/16))%16)+16)%16)*28+(o.al&&o.amp?1+(o.walk|0)%8:0);if(o.flash>0)mirW(q,i);else mirAltH(q,i)}q.restore();return true}
 // раз в кадр: гибель врага-героя и героев «Состязания» показывается падением на колено и на бок, тело тает за 1,5 с
-function mirPreD(r,D){MIT++;if(MIQ>0){MIW+=(Math.min(60,MIQ)-MIW)*.05;MIQ=0;if(++MIK>60&&ARA&&(MIW>14||MIW+slmSum()>24))mirRas()}const dt=clamp(clock-(mirPreD.t??clock),0,.1);mirPreD.t=clock;if(MIR!==r){MIR=r;MIL=[];MIC=[]}if(!mirOn()){MIL=[];return}
+function mirPreD(r,D){MIT++;if(MIQ>0){MIW+=(Math.min(60,MIQ+LAYs(1))-MIW)*.05;MIQ=0;if(++MIK>60&&ARA&&(MIW>14||MIW+slmSum()>24))mirRas()}const dt=clamp(clock-(mirPreD.t??clock),0,.1);mirPreD.t=clock;if(MIR!==r){MIR=r;MIL=[];MIC=[]}if(!mirOn()){MIL=[];return}
  for(const e of MIL)if(e.dead){const s=MIS.get(e);if(!s||s.k)continue;s.k=1;MIS.delete(e);MIC.push({e:{x:e.x,y:e.y,dead:1,wum:1},s,f:e===P?P.f:e.a,t:0})}MIL=[];MIC=MIC.filter(o=>(o.t+=dt)<1.5);
  for(const o of MIC)D.push([o.e.y-4,()=>{const s=o.s,e=o.e;if(MIn){MIn.tick(s.m,e,o.f,dt,0,null,{down:1});s.im=null}mirAltT(s.a,e,o.f,dt,0,1);c.save();c.globalAlpha=clamp((1.5-o.t)/.5,0,1);hero(c,e.x,e.y,o.f,{h:'mira',vw:s});c.restore();c.globalAlpha=1}])}
 // тело павшей: ложится на колено и на бок, при подъёме встаёт через колено
@@ -1901,7 +1901,7 @@ const grxSd=()=>{const s=GRS.get(P);if(!s||!grxOn())return P.side;return(GRn?s.m
 // «Пиршество»: когти краснеют, когда удар лечит
 const grxBl=(e,m)=>m&&m.ks&&m.t>0&&m.t<.34?Math.round(12*(e&&e===P&&G.sk&&G.sk.feast?1:m.ty==='D'?.85:0)*Math.sin(Math.PI*clamp(m.t/.34,0,1)))/12:0;
 // картинка кадра: рисуется заново, только если поза или масштаб изменились
-function grxIm(s,z,o){if(s.im&&Math.abs(s.z/z-1)<.02&&s.fl===o.fl&&s.bl===o.bl&&o.leap==null)return s.im;const w=performance.now(),p=GRn.pose(s.m,o);s.im=GRn.render(BMn,p,o,z,s.cv);s.cv=s.im.c;s.z=z;s.fl=o.fl;s.bl=o.bl;ARG++;GRQ+=performance.now()-w;return s.im}
+function grxIm(s,z,o){if(s.im&&Math.abs(s.z/z-1)<.02&&s.fl===o.fl&&s.bl===o.bl&&o.leap==null&&!(s.im.ep&&s.im.ep!==BMn.lay.ep))return s.im;const w=performance.now(),p=GRn.pose(s.m,o);s.im=GRn.render(BMn,p,o,z,s.cv);if(!s.im.ep)s.cv=s.im.c;s.z=z;s.fl=o.fl;s.bl=o.bl;ARG++;GRQ+=performance.now()-w;return s.im}
 // неподвижные виды: списки героев. Снимок хранится по направлению и масштабу
 function grxSt(f,rg,z){const d=((Math.round(f/(TAU/16))%16)+16)%16,k=d+'|'+rg+'|'+Math.round(z*4);let i=GRX[k];if(!i){if((GRX.n=(GRX.n||0)+1)>60){for(const j in GRX)delete GRX[j]}const s=GRn.mk(),a=d*TAU/16;GRn.tick(s,{rg},a,0);for(let j=0;j<30;j++)GRn.tick(s,{rg},a,1/60,0,[0,0]);i=GRX[k]=GRn.render(BMn,GRn.pose(s),{},z);ARG++}return i}
 // предпросмотр в меню, выборе и сравнении героев: те же движения по часам экрана
@@ -1919,12 +1919,12 @@ function grxAltH(q,i,rg){const s=1+.22*(rg||0),k=s/GRF[0],j=i*6;if(!GRF[j+3])ret
 function grxW(q,i,rg){const w=grxW.k||(grxW.k=document.createElement('canvas')),b=w.getContext('2d');w.width=420;w.height=390;b.translate(210,270);b.scale(3,3);grxAltH(b,i,rg);b.globalCompositeOperation='source-atop';b.fillStyle='#ffffff99';b.fillRect(-70,-90,140,130);q.drawImage(w,-70,-90,140,130)}
 function grxH(q,x,y,f,o){if(!grxOn())return false;if(q!==c)f+=Math.cos(f)<0?-.42:.42;   // в меню и списках чуть развёрнут к зрителю
  const gl=grxGL(),live=o.vw||(o.t!=null||o.swm&&o.side?grxPre(q,f,o):null),m=live&&live.m;
- if(!o.ns){const r=gl&&m?GRn.shade(m):20;shd(q,x,y+12+(gl&&m?GRn.shY(m):0),r)}
+ if(!o.ns&&!HOT){const r=gl&&m?GRn.shade(m):20;shd(q,x,y+12+(gl&&m?GRn.shY(m):0),r)}
  q.save();q.translate(x,y);if(o.al)q.globalAlpha=o.al;
- const ok=gl&&grxTry(()=>{const i=live?grxIm(live,mirZ(q),{fl:o.flash>0&&!(m.dn>.12)?.6:0,bl:grxBl(o.pe,m),leap:o.leap,gh:o.gh}):grxSt(f,o.rg>.5?1:0,mirZ(q));GRn.put(q,i);return 1});
+ const ok=gl&&grxTry(()=>{if(HOT&&!live)return 1;const i=live?grxIm(live,mirZ(q),{fl:o.flash>0&&!(m.dn>.12)?.6:0,bl:grxBl(o.pe,m),leap:o.leap,gh:o.gh}):grxSt(f,o.rg>.5?1:0,mirZ(q));HOT||GRn.put(q,i);return 1});if(HOT){q.restore();return true}
  if(!ok&&ART.groxm){const i=live&&live.a.i!=null?live.a.i:o.rg>.5?521+((((Math.round(f/(TAU/8))%8)+8)%8))*25:(((Math.round(f/(TAU/16))%16)+16)%16)*32;if(o.leap!=null){q.translate(0,-10*Math.sin(Math.PI*o.leap));q.scale(1-.7*o.leap,1-.7*o.leap)}if(o.flash>0)grxW(q,i,live?.a.rg);else grxAltH(q,i,live?.a.rg)}q.restore();return true}
 // раз в кадр: прыжок во врага («Вселение») и гибель врага-героя и героев «Состязания»: колени, падение на грудь, тело тает за 1,5 с
-function grxPreD(r,D){GRT++;if(GRQ>0){GRW+=(Math.min(60,GRQ)-GRW)*.05;GRQ=0;if(++GRK>60&&ARA&&(GRW>14||GRW+MIW+slmSum()>24))grxRas()}const dt=clamp(clock-(grxPreD.t??clock),0,.1);grxPreD.t=clock;if(GRR!==r){GRR=r;GRL=[];GRC=[]}if(!grxOn()){GRL=[];GRC=[];return}
+function grxPreD(r,D){GRT++;if(GRQ>0){GRW+=(Math.min(60,GRQ+LAYs(1))-GRW)*.05;GRQ=0;if(++GRK>60&&ARA&&(GRW>14||GRW+MIW+slmSum()>24))grxRas()}const dt=clamp(clock-(grxPreD.t??clock),0,.1);grxPreD.t=clock;if(GRR!==r){GRR=r;GRL=[];GRC=[]}if(!grxOn()){GRL=[];GRC=[];return}
  for(const e of GRL)if(e.dead){const s=GRS.get(e);if(!s||s.k)continue;s.k=1;GRS.delete(e);GRC.push({e:{x:e.x,y:e.y,dead:1,wum:1},s,f:e===P?P.f:e.a,t:0})}GRL=[];GRC=GRC.filter(o=>(o.t+=dt)<(o.lp?.24:1.5));
  for(const o of GRC)if(o.lp){const u=o.t/.24,k=u*u*(3-2*u),x=lerp1(o.x,o.e.x,k),y=lerp1(o.y,o.e.y,k);D.push([Math.max(y,o.e.y)+1,()=>{c.save();c.globalAlpha=clamp((1-u)/.3,0,1);hero(c,x,y,o.f,{h:'grox',vw:o.s,leap:u,gh:u*.6,ns:u>.5?1:0});c.restore();c.globalAlpha=1}])}
   else D.push([o.e.y-4,()=>{const s=o.s,e=o.e;if(GRn){GRn.tick(s.m,{...e,rg:s.rg*(1-clamp(o.t*2,0,1))},o.f,dt,0,null,{down:1});s.im=null}grxAltT(s.a,e,o.f,dt,0,1);c.save();c.globalAlpha=clamp((1.5-o.t)/.5,0,1);hero(c,e.x,e.y,o.f,{h:'grox',vw:s});c.restore();c.globalAlpha=1}])}
@@ -1969,7 +1969,7 @@ function mtrPre(r,z,D){MTI++;const gl=mtrGL();if(G.moba||!gl&&!ART.matron){MTL=[
  for(const e of MTL)if(e.dead&&MTZ.get(e))MTC.push({e:{x:e.x,y:e.y,a:e.a,rg:e.rg,sq:e.sq,sa:e.sa,fl:e.fl||0,ph:e.ph,r:e.r,act:null,st:0},s:MTZ.get(e),t:0});
  MTL=E.filter(e=>e.k==='boss'&&e.b===1&&!e.dead);MTC=MTC.filter(o=>o.t<2.5);if(!MTL.length&&!MTC.length&&!MTX.length)return;
  const go=(e,o)=>{let s=MTZ.get(e)||o&&o.s;if(!s)MTZ.set(e,s={m:null});s.on=MTI;if(!s.m)s.m=MTn?MTn.mk():mtrMk();const m=s.m;if(o)e.fl=Math.max(0,e.fl-dt);if(MTn&&s.dn!==MTI){s.dn=MTI;MTn.tick(m,e,dt,o?o.t:null);if(m.ev.length)mtrEv(e,m);if(o&&!o.k&&o.t>1.1){o.k=1;mtrSp(e.x,e.y+30,8,16,46,24,.8,{r0:44})}}
-  if(gl){if(dt>0||!s.t||s.z!==z){const w=performance.now();s.t=MTn.render(BMn,MTn.pose(m,{fl:e.fl>0?.5:0}),z);ARG++;s.z=z;MTW+=(Math.min(60,performance.now()-w)-MTW)*.05;if(++MTK>60&&ARA&&mtrSum()>14)mtrRas()}}else mtrAlt(s,e,o?o.t:null,dt)};
+  if(gl){if(dt>0||!s.t||s.z!==z||LAYx()){const w=performance.now();s.t=MTn.render(BMn,MTn.pose(m,{fl:e.fl>0?.5:0}),z);ARG++;s.z=z;MTW+=(Math.min(60,performance.now()-w+LAYs(1))-MTW)*.05;if(++MTK>60&&ARA&&mtrSum()>14)mtrRas()}}else mtrAlt(s,e,o?o.t:null,dt)};
  const f=()=>{for(const e of MTL)go(e);for(const o of MTC)go(o.e,o)};if(gl){if(!mtrTry(f)){MTI--;return mtrPre(r,z,D)}}else f();
  for(const o of MTC)D.push([o.e.y,()=>mtrD(c,o.e,o.s,o.t)]);for(const o of MTX)if(!o.w)D.push([o.b?Math.max(o.y,o.Y)+6:o.y+5,()=>mtrFx(c,o)])}
 // тень, тело. Полоса здоровья, красные круги и снаряды рисуются игрой как прежде
@@ -2211,7 +2211,14 @@ function ltUnder(r){const n=performance.now(),dt=n-LT.t;LT.t=n;if(ARA&&!LT.eco&&
 // мерцающий тёплый свет у факелов: ложится и на камень, и на героев с врагами рядом с огнём. Снаряды, эффекты и надписи рисуются уже после него
 function ltAir(r){if(LT.eco||LT.r!==r)return;const s=performance.now()/1000,m=LT.R.T.findIndex(t=>!t.f);if(m>=0){ltNear(LT.R.T[m],LT.R.k,'f'+m);LT.R.T[m].t0=s} // по одному за кадр, чтобы не задерживать вход
  c.save();c.globalCompositeOperation='lighter';LT.R.T.forEach((t,i)=>{if(t.f)ltG(t,(.05+.12*ltF(i,s))*Math.min(1,(s-t.t0)*4+.1))});c.restore()}
-function draw(){if(MSI.size&&!G.moba)mSf();const r=room(),b=bio();let tx=P.x+P.ux*.16,ty=P.y-10+P.uy*.12;if(G.moba&&P.dead){tx=SPX;ty=SPY}if(G.vic){tx=G.vic.x;ty=G.vic.y-10}const hw=vw/sc/2,hh=vh/sc/2,px=70,py=100;tx=r.W+px*2<hw*2?r.W/2:clamp(tx,hw-px,r.W+px-hw);ty=r.H+py*2<hh*2?r.H/2-10:clamp(ty,hh-py-20,r.H+46-hh);const nw=performance.now(),cd=Math.min(.05,(nw-(draw.t||nw))/1000);draw.t=nw;if(draw.r!==r||sim){cam=[tx,ty];draw.r=r}else{const k=1-Math.exp(-9*cd);cam=[cam[0]+(tx-cam[0])*k,cam[1]+(ty-cam[1])*k]}tx=cam[0];ty=cam[1];
+/* Объёмные герои кадра рисуются в общий слой вместе с врагами, поэтому переносятся той же одной копией */
+let HOT=0;function hotD(on,inV){const L=BMn.lay,H=h=>h==='mira'?mirGL():h==='grox'&&grxGL();if(!L.on||L.same)return;HOT=1;try{
+ if(H(G.hero)&&!P.dead&&!P.ifs)hero(c,P.x,P.y,P.f,{...P,vw:heroV(P,P.f,G.hero),rg:P.rgG||0,pe:P});
+ if(G.coop)for(const x of PL){const p=x.P,h=x.G.hero;if(x!==LOC&&!p.dead&&H(h))hero(c,p.x,p.y,p.f,{...p,vw:heroV(p,p.f,h),h,rg:p.rgG||0})}
+ const go=u=>hero(c,u.x,u.y,u.a,{h:u.h,vw:heroV(u,u.a,u.h),flash:u.fl,rg:u.rgT>0?1:0});
+ for(const e of E)if(e.k==='eh'&&!e.mb&&!(e.born>0)&&H(e.h)||e.k==='hb'&&H(e.h)&&on(e))go(e);if(G.moba)for(const u of A)if(u.k==='hb'&&H(u.h)&&inV(u))go(u)}finally{HOT=0}}
+function draw(){const L=manOk()&&BMn.lay;if(L)L.dr=1;try{drawF()}finally{if(L)L.dr=0}}
+function drawF(){if(MSI.size&&!G.moba)mSf();const r=room(),b=bio();let tx=P.x+P.ux*.16,ty=P.y-10+P.uy*.12;if(G.moba&&P.dead){tx=SPX;ty=SPY}if(G.vic){tx=G.vic.x;ty=G.vic.y-10}const hw=vw/sc/2,hh=vh/sc/2,px=70,py=100;tx=r.W+px*2<hw*2?r.W/2:clamp(tx,hw-px,r.W+px-hw);ty=r.H+py*2<hh*2?r.H/2-10:clamp(ty,hh-py-20,r.H+46-hh);const nw=performance.now(),cd=Math.min(.05,(nw-(draw.t||nw))/1000);draw.t=nw;if(draw.r!==r||sim){cam=[tx,ty];draw.r=r}else{const k=1-Math.exp(-9*cd);cam=[cam[0]+(tx-cam[0])*k,cam[1]+(ty-cam[1])*k]}tx=cam[0];ty=cam[1];
  if(!G.moba&&(!cache||cache.r!==r||cache.l!==ltOn())){const k=Math.min(sc*dpr,2.4),o=ltOn()?Math.round(M*k):M*k,cc=ltOn()?ltK('room',(r.W+2*M)*k,(r.H+2*M)*k):document.createElement('canvas');if(!ltOn()){cc.width=(r.W+2*M)*k;cc.height=(r.H+2*M)*k}const q=cc.getContext('2d');q.save();q.setTransform(k,0,0,k,o,o);paintRoom(q,r,b);q.restore();cache={r,cc,k,o,l:ltOn()}}
  const sx=CALM?0:rnd(-shake,shake)*.6,sy=CALM?0:rnd(-shake,shake)*.6;c.setTransform(dpr,0,0,dpr,0,0);const lt=ltOn()&&LT.r===r;if(!lt&&LT.r)ltFree();c.fillStyle=lt?LTO:b.wt;c.fillRect(0,0,vw,vh);const zs=sc*(CALM?1:1+zoom),kx=CALM?0:kick[0],ky=CALM?0:kick[1];{let e=(vw/2-(tx+sx+kx)*zs)*dpr,f=(vh/2-(ty+sy+ky)*zs)*dpr;if(lt){e=Math.round(e);f=Math.round(f);LT.X=[zs*dpr,e,f]}c.setTransform(zs*dpr,0,0,zs*dpr,e,f)}c.lineJoin='round';if(G.moba){mobaBG();mobaUnder()}else lt?ltBlit(cache.cc,-cache.o,-cache.o,cache.k):c.drawImage(cache.cc,-M,-M,r.W+2*M,r.H+2*M);if(P.rot&&G.sk.rot&&!P.dead)rotD(P.x,P.y);if(G.moba)for(const u of BOTS)if(u.rot&&!u.dead&&seen(u))rotD(u.x,u.y,.8);omd+=((P.om||P.dm?1:0)-omd)*Math.min(1,cd*9);if(omd>.01){c.fillStyle=P.dm||omc?`rgba(46,4,10,${omd*.6})`:`rgba(18,6,42,${omd*.55})`;omc=P.dm?1:P.om?0:omc;c.fillRect(-M,-M,r.W+2*M,r.H+2*M)}
  const dG=b===BIO[1],dB=(b===BIO[0]||dG&&ART.doors2)&&ART.doorsB;if(dB)doorsT(r);
@@ -2225,7 +2232,7 @@ function draw(){if(MSI.size&&!G.moba)mSf();const r=room(),b=bio();let tx=P.x+P.u
  if(P.aimT>0&&ranged()){c.beginPath();c.moveTo(P.x+Math.cos(P.f)*30,P.y-8+Math.sin(P.f)*24);const L=S.rng*(1+[0,.25,.35,.45][P.aimR]);c.lineTo(P.x+Math.cos(P.f)*L,P.y-8+Math.sin(P.f)*L);c.lineWidth=2;c.strokeStyle='#ff3b2f70';c.stroke()}
  if(P.asn){const e=P.asn.e,k=P.asn.t;c.beginPath();c.moveTo(P.x,P.y-8);c.lineTo(e.x,e.y);c.lineWidth=2;c.strokeStyle='#ff3b2f90';c.stroke();c.save();c.translate(e.x,e.y);c.rotate(clock*3);const R=e.r+14+k*30;c.lineWidth=3;c.strokeStyle='#ff3b2f';c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();for(let i=0;i<4;i++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(R-8,0);c.lineTo(R+8,0);c.stroke()}c.restore()}
  const vx0=cam[0]-vw/sc/2-90,vx1=cam[0]+vw/sc/2+90,vy0=cam[1]-vh/sc/2-60,vy1=cam[1]+vh/sc/2+170,inV=u=>u.x>vx0&&u.x<vx1&&u.y>vy0&&u.y<vy1;if(G.moba){visSrc();ntSee(u=>inV(u)&&seen(u))}
- const D=[];if(manOk()&&BMn.lay)BMn.lay.begin(clock,zs*dpr,r);arcPre(r,zs*dpr,D);bomPre(r,zs*dpr,D);kinPre(r,zs*dpr,D);mtrPre(r,zs*dpr,D);boaPre(r,zs*dpr,D);smaPre(r,zs*dpr,D);temPre(r,zs*dpr,D);slmPre(r,zs*dpr,D);crpPre(r,zs*dpr,u=>inV(u)&&seen(u),D);if(BMn&&BMn.lay)BMn.lay.end();mirPreD(r,D);grxPreD(r,D);
+ const D=[];if(manOk()&&BMn.lay)BMn.lay.begin(clock,zs*dpr,r);arcPre(r,zs*dpr,D);bomPre(r,zs*dpr,D);kinPre(r,zs*dpr,D);mtrPre(r,zs*dpr,D);boaPre(r,zs*dpr,D);smaPre(r,zs*dpr,D);temPre(r,zs*dpr,D);slmPre(r,zs*dpr,D);crpPre(r,zs*dpr,u=>inV(u)&&seen(u),D);mirPreD(r,D);grxPreD(r,D);if(BMn&&BMn.lay){hotD(u=>inV(u)&&seen(u),inV);BMn.lay.end()}
  if(r.pr)for(const p of r.pr)if(!p.d)D.push([p.k==='sp'?-1e5+p.y:p.y,()=>propD(c,p)]);
  for(const o of r.o)if(!G.moba)D.push([o.y,()=>lt?ltPil(o,b):pillar(c,o,b)]);else if(o.tree&&!mapOn()&&inV(o))D.push([o.y,()=>treeD(o)]);if(G.moba&&mapOn())mapProps(D);if(G.coop)allyD(D);for(const e of E)if(!e.mb)D.push([e.y,()=>enemy(c,e)]);else if(inV(e)&&seen(e))D.push([e.y,()=>unitD(e)]);if(G.moba)for(const u of A)if(inV(u))D.push([u.y,()=>unitD(u)]);
  for(const k of COIN)D.push([k.y,()=>{if(k.h){c.beginPath();c.moveTo(k.x,k.y+7);c.bezierCurveTo(k.x-14,k.y-4,k.x-6,k.y-12,k.x,k.y-4);c.bezierCurveTo(k.x+6,k.y-12,k.x+14,k.y-4,k.x,k.y+7);ol(c,'#ff5a5e',2)}else{el(c,k.x,k.y,Math.abs(Math.cos(k.t*5))*3.5+1.8,5.5);ol(c,'#f5bb3a',2)}}]);
