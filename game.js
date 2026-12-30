@@ -1363,7 +1363,7 @@ function arcAlt(s,e,dt){const sp=s.x==null||!dt?0:hyp(e.x-s.x,e.y-s.y)/dt,n=e.n|
  s.i=(((s.d%16)+16)%16)*13+k;s.q=k>7&&k<12?bNm(e.a-s.d*TAU/16):0}
 function arcAltH(q,s,t){const im=ART.archer,i=s.i*6,k=1/AFT[0];q.save();if(t!=null){const u=Math.min(1,t/.4);q.translate(0,13.5);q.rotate(s.fx*u*u*1.45);q.translate(0,-13.5)}else if(s.q)q.rotate(s.q);q.drawImage(im,AFT[i+1],AFT[i+2],AFT[i+3],AFT[i+4],-AFT[i+5]*k,-AFT[i+6]*k,AFT[i+3]*k,AFT[i+4]*k);q.restore()}
 // раз в кадр, до рисования комнаты: все лучники считаются по игровым часам и рисуются одним проходом
-function arcPre(r,z,D){ART0++;const gl=arcGL();if(G.stage%4||!gl&&!ART.archer){ARL=[];ARC=[];return}
+function arcPre(r,z,D){ART0++;const gl=arcGL();if(G.stage%4>1||!gl&&!ART.archer){ARL=[];ARC=[];return}
  if(ARR!==r){ARR=r;ARL=[];ARC=[]}const L=[],dt=clamp(clock-(arcPre.t??clock),0,.1),same=clock===arcPre.t;arcPre.t=clock;
  for(const e of ARL)if(e.dead){const s=ARS.get(e),a=e.sq>0?e.sa:e.a+Math.PI;ARC.push({e:{x:e.x,y:e.y,a:e.a,st:e.st,t:e.t,n:e.n,r:e.r,fl:0,sq:0},s,t:0,dx:Math.cos(a),dy:Math.sin(a)})}
  ARL=(G.moba?NVL:E).filter(e=>e.k==='archer'&&!e.dead&&!(e.born>0));ARC=ARC.filter(o=>(o.t+=dt)<1.05);
@@ -1393,7 +1393,7 @@ function bomAlt(s,e,dt){const v=s.x==null||!dt?0:hyp(e.x-s.x,e.y-s.y)/dt;s.vx=s.
 function bomAltH(q,s,t){const im=ART.bomber,i=(t!=null?s.b+16:s.i)*8,k=1/BOF[0];q.save();if(t!=null){q.translate(0,-1.8);q.rotate(s.fx*BOn_ang(t));q.translate(0,1.8)}else{const u=1+.02*Math.sin((s.tm||0)*3.1)*(s.v>16?0:1);q.translate(0,13.5);q.scale(1,u);q.translate(0,-13.5)}q.drawImage(im,BOF[i+1],BOF[i+2],BOF[i+3],BOF[i+4],-BOF[i+5]*k,-BOF[i+6]*k,BOF[i+3]*k,BOF[i+4]*k);q.restore()}
 const BOn_ang=t=>1.6*(1-(1-Math.min(1,t/.42))**2),bomRl=t=>BOn?BOn.roll(t):16*(1-(1-Math.min(1,t/.42))**2);
 // раз в кадр, до рисования комнаты
-function bomPre(r,z,D){BOT++;const gl=bomGL();if(G.stage%4||G.moba||!gl&&!ART.bomber){BOL=[];BOC=[];BOX=[];return}
+function bomPre(r,z,D){BOT++;const gl=bomGL();if(G.stage%4>1||G.moba||!gl&&!ART.bomber){BOL=[];BOC=[];BOX=[];return}
  if(BOR!==r){BOR=r;BOL=[];BOC=[];BOX=[]}const L=[],dt=clamp(clock-(bomPre.t??clock),0,.1),same=clock===bomPre.t;bomPre.t=clock;
  for(const o of BOX)o.t+=dt;BOX=BOX.filter(o=>o.t<.5);
  // исчез с истёкшим сроком подготовки: это взрыв, модель пропадает в том же кадре. Иначе его успели разбить
