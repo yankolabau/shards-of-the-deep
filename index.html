@@ -4,6 +4,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Осколки">
 <meta name="theme-color" content="#120c14"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<script>/* Интро: решаем до загрузки, показывать ли ролик. Только один раз на устройстве, не по приглашению в кооператив, не при «меньше движения», экономии данных и медленной сети */
+var INF=(function(){var s=0,c=navigator.connection||{};try{localStorage.setItem('odg-intro',localStorage.getItem('odg-intro')||'0');s=localStorage.getItem('odg-intro')!=='A4'}catch(e){}
+try{if(matchMedia('(prefers-reduced-motion:reduce)').matches||c.saveData||/2g|3g/.test(c.effectiveType||'')||!window.fetch||!window.AbortController||/[?&]room=/i.test(location.search))s=0}catch(e){s=0}
+var l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=s?'art-intro-first-1.webp':'art-intro-last-1.webp';document.head.appendChild(l);return!!s})()</script>
 <title>Shards of the Deep</title>
 <meta name="claude:search" content="Браузерный рогалик-экшен на русском в духе Soul Knight и Cult of the Lamb. Два режима: подземелья и состязание 3 на 3 на карте-ромбе с тремя линиями, башнями и тронами в духе Dota 2. Игрок выбирает одного из трёх героев с навыками в духе Dota 2 (мечник, убийца с кинжалами, пожиратель с когтями), прокачивает уровень и три навыка, зачищает комнаты подземелья, собирает монеты, в лавке, открытой в любой момент, собирает билд из предметов с рецептами и побеждает боссов четырёх этапов. Вид сверху, горизонтальный экран, плотная мультяшная графика с тёмным контуром, управление джойстиком на телефоне или клавиатурой.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Ruslan+Display&display=swap" rel="stylesheet">
@@ -22,22 +26,81 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* экран загрузки: виден с первого кадра (класс ld стоит в разметке), снимается целиком. Поля за край закрывают и вырез экрана */
 .ld,.ld body{background:#06161c}#bl{display:none}
-.ld #bl{position:fixed;inset:-20vmax;z-index:99;display:grid;place-items:center;background:radial-gradient(circle,#0e2c35,#06161c 62vmin);color:#f3dfb0;font:700 17px/1.35 Georgia,"PT Serif","Noto Serif","Times New Roman",serif;text-align:center}
-#bl>div{display:grid;gap:14px;justify-items:center;max-width:min(84vmin,420px)}#bl svg{width:64px;height:64px;animation:blp 1.6s ease-in-out infinite}
-#bl nav{display:flex;gap:14px}#bl button{min-width:120px;min-height:46px;padding:8px 20px;border:2px solid #b98a3e;border-radius:12px;background:#12323b;color:inherit;font:inherit}
+.ld #bl{position:fixed;inset:-20vmax;z-index:99;display:block;background:#06161c;color:#f3dfb0;font:700 17px/1.35 Georgia,"PT Serif","Noto Serif","Times New Roman",serif}
+/* bi: ровно видимый экран, bs: сцена (на телефоне в портрете повёрнута вместе с игрой) */
+#bi{position:absolute;inset:20vmax;overflow:hidden;container-type:size}#bs{--pt:env(safe-area-inset-top);--pr:env(safe-area-inset-right);--pb:env(safe-area-inset-bottom);position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%);background:#0b1c1c url(data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAACwCQCdASpAACQAPt1aqUyopSQlsBVcARAbiUAYdIhpElCdsrAGUZAMGFbA0f4ZMbztWVD3S73zJSogbpMlRi7Nm5Y9NJitexCvfgDUfzH39gkuzPi+AAD++FU6Q92oT3ei+78n6vN6u5GU2cwsz3ECkpnBcTYg1YSK6NPEmd6VPgF6djwwa1ql+o4TD4SindexDF8pdPLbZqUwfpC/18Hj4s+f2SeMs/vt1U6hcrYODxO/yqdn9LliijeicTjB8v47U1nA8d+oQDO1JOmyci/T68aKmQwwDxD9lJT8PWuwyHIVyhbVhnGky3U7s87mK2mrlPTDNjPG9APKFpgaYfFCSeOKb/h8YYb8AAAA) center/cover}
+#bs>img,#bs>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;pointer-events:none}#bs>.on{opacity:1}#be{transition:opacity .35s}
+#bs:after{content:"";position:absolute;right:0;bottom:0;width:46%;height:46%;background:radial-gradient(ellipse at 100% 100%,#04100ef0,#04100e99 38%,#04100e00 70%);pointer-events:none}
+#bt{position:absolute;z-index:1;right:max(22px,var(--pr));bottom:max(18px,var(--pb));display:grid;gap:9px;justify-items:end;text-align:right;max-width:min(60%,440px);text-shadow:0 1px 3px #000}
+#bt p{display:flex;align-items:center;gap:8px}#bt svg{flex:none;width:26px;height:26px;animation:blp 1.6s ease-in-out infinite}
+#bb{display:block;width:min(30cqmax,180px);height:6px;border:1px solid #b98a3e;border-radius:4px;background:#061215c0;overflow:hidden}#bb i{display:block;height:100%;background:#f0c566;transform:scaleX(0);transform-origin:0 0;transition:transform .25s}
+#bl nav{display:flex;gap:12px}#bl button{min-width:120px;min-height:46px;padding:8px 20px;border:2px solid #b98a3e;border-radius:12px;background:#12323b;color:inherit;font:inherit}
 @keyframes blp{50%{opacity:.45;transform:scale(.92)}}
-@media (orientation:portrait) and (pointer:coarse){#bl>div{transform:rotate(90deg)}}
-</style></head><body><div id="bl"><div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l8 11-8 19-8-19z" fill="#2f8f9c" stroke="#e8bb62" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 1l3 12-3 18-3-18z" fill="#8fe3ea"/><path d="M8 12l5 1h6l5-1" fill="none" stroke="#e8bb62" stroke-width="1.2"/></svg><p id="blt" role="status"></p><nav><button id="blr" hidden></button><button id="blb" hidden></button></nav></div></div>
+@media (max-aspect-ratio:1/1){#bs>img,#bs>video{object-fit:contain}}
+@media (orientation:portrait) and (pointer:coarse){#bs{--pt:env(safe-area-inset-top);--pr:env(safe-area-inset-bottom);--pb:env(safe-area-inset-left);--pt:env(safe-area-inset-right);width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}#bs>img,#bs>video{object-fit:cover}}
+#bs.z{background-image:url(data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAAAQBwCdASpAACQAPs1cokynpaMiNV34APAZiUAZC4Tdh5bOERGsLbWoSvnrqgDofD/Ga+d8+aMzWhE+8uxtVNQtAAD+9oH0FvU7s8Ck5WEqwMYr30seIl18HAREfNURy5ALQ8fKZ7FUgghMQIPvREvjORXotPq3ExNoNZv3BMS8SN4mqc/hdrt6Lal7xeX6SdM6FED0Ec3uLbXpQfF8CuNydH8Epmkowim254hFo387wrIJsAAAAA==)}#bt.rd{display:none}#bs:has(>#bt.rd):after{display:none}
+#bc{position:absolute;z-index:1;left:max(20px,var(--pr));right:max(20px,var(--pr));bottom:max(11%,calc(var(--pb) + 14px));text-align:center;font-size:clamp(17px,2.7cqmax,30px);letter-spacing:.03em;color:#f6e3b4;text-shadow:0 0 14px #d9973a80,0 1px 3px #000;opacity:0;pointer-events:none}#bc.on{opacity:1;animation:bci .9s ease-out .25s both,bcp 3.6s ease-in-out 1.15s infinite}@keyframes bci{from{opacity:0}}@keyframes bcp{0%,to{opacity:1}50%{opacity:.8}}
+#bl{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#bl #bk{position:absolute;z-index:1;top:max(14px,var(--pt));right:max(22px,var(--pr));background:#0b242bd0}#bk:focus-visible{outline:3px solid #f0c566;outline-offset:2px}
+</style></head><body><div id="bl"><div id="bi"><div id="bs"><img id="bp" alt="" aria-hidden="true"><img id="be" alt="" aria-hidden="true"><button id="bk" hidden></button><p id="bc" role="status"></p><div id="bt"><p><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1l8 11-8 19-8-19z" fill="#2f8f9c" stroke="#e8bb62" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 1l3 12-3 18-3-18z" fill="#8fe3ea"/><path d="M8 12l5 1h6l5-1" fill="none" stroke="#e8bb62" stroke-width="1.2"/></svg><span id="blt" role="status"></span></p><i id="bb" hidden><i></i></i><nav><button id="blr" hidden></button><button id="blb" hidden></button></nav></div></div></div></div>
 <script>/* Язык и экран загрузки. show(повтор, назад) показывает, hide() снимает, fail(1) долго, fail(0) ошибка. 20 секунд считаются отдельно для скриптов, меню и карты. После «долго» загрузка продолжается и откроет экран сама */
 var LD=(function(){var D=document.documentElement,L='auto';try{L=localStorage.getItem('odg-lang')||'auto'}catch(e){}if(['ru','en','de'].indexOf(L)<0){var n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();L=/^de/.test(n)?'de':/^(ru|be|uk|kk)/.test(n)?'ru':'en'}window.LANG=L;D.lang=L;
-var T={ru:['Загрузка…','Загрузка идёт дольше обычного','Не удалось загрузить. Проверьте интернет','Повторить','Назад'],en:['Loading…','Loading is taking longer than usual','Could not load. Check your connection','Try again','Back'],de:['Wird geladen…','Das Laden dauert länger als üblich','Laden fehlgeschlagen. Prüfe die Verbindung','Erneut versuchen','Zurück']}[L],
+var T={ru:['Загрузка…','Загрузка идёт дольше обычного','Не удалось загрузить. Проверьте интернет','Повторить','Назад','Пропустить','Коснись экрана, чтобы продолжить'],en:['Loading…','Loading is taking longer than usual','Could not load. Check your connection','Try again','Back','Skip','Tap to continue'],de:['Wird geladen…','Das Laden dauert länger als üblich','Laden fehlgeschlagen. Prüfe die Verbindung','Erneut versuchen','Zurück','Überspringen','Tippen zum Fortfahren']}[L],
 $=function(i){return document.getElementById(i)},tm,again=function(){location.reload()},once=null,back=null;
 function app(v){var a=$('app');if(a)a.inert=v}
-function show(r,b){again=r;back=b;once=null;D.classList.add('ld');app(true);$('blt').textContent=T[0];$('blr').hidden=true;$('blb').hidden=!b;clearTimeout(tm);tm=setTimeout(function(){fail(1)},20000)}
-function hide(){clearTimeout(tm);D.classList.remove('ld');app(false)}
+/* Интро на экране загрузки. Обычный первый запуск: постер, затем ролик целиком один раз. После конца стоит его последний кадр и, когда игра готова, подпись «Коснись экрана»: меню открывает касание, Enter, пробел или Esc, без ограничения времени.
+   Одно касание в любом месте раньше, даже до первого кадра видео, прекращает интро: меню сразу или, если игра ещё грузится, само по готовности.
+   Остальные входы, слабая сеть, запрет автозапуска, ошибка, зависание: неподвижный последний кадр, игра открывается, как только готова.
+   Полоса показывает настоящие файлы: доля веса уже полученных. open(1) кадр без полосы, open(2) карта состязания. hold(f) откладывает снятие экрана, пока идёт ролик */
+var IN=(function(){var F=[{"bran-man.js":606,"archer-man.js":24,"bomber-man.js":22,"king-man.js":28,"boar-man.js":32,"sham-man.js":42,"totem-man.js":344,"slime-man.js":114,"mira-man.js":364,"grox-man.js":865,"creep-man.js":38,"matron-man.js":317,"game.js":873,"art-menu-bg-1.webp":129,"art-menu-logo-1.webp":110,"art-menu-play-1.webp":22,"art-menu-cont-1.webp":20,"art-menu-util-1.webp":15},null,{"art-contest-1.webp":690,"art-contest-2.webp":124}],VK=1212,V='art-intro-1.mp4',A='art-intro-first-1.webp',Z='art-intro-last-1.webp',
+first=INF,on=0,kind=0,v=null,url='',ac=null,tk=0,t0=0,tv=0,ct=-1,st=0,rel=null,kd='',gr=0,pl=0,aq=[],got={},po=null;
+function mark(){first=false;try{localStorage.setItem('odg-intro','A4')}catch(e){}}
+/* вес файла без учёта языка и хвостов адреса */
+function name(u){return u.split(/[?#]/)[0].split('/').pop().replace(/^game\.(en|de)\.js$/,'game.js')}
+function seen(l){for(var i=0;i<l.length;i++){var e=l[i],n=name(e.name);if((e.responseStatus&&e.responseStatus>=400)||(e.responseStatus===0&&!e.decodedBodySize))continue;got[n]=1}if(on)bar()}
+try{po=new PerformanceObserver(function(l){seen(l.getEntries())});po.observe({type:'resource',buffered:true})}catch(e){po=null}
+function sum(){var f=F[kind],a=0,b=0;for(var k in f){b+=f[k];if(got[k])a+=f[k]}return[a,b]}
+function bar(){var f=F[kind],b=$('bb');b.hidden=!f||!po;if(b.hidden)return;var s=sum();b.firstChild.style.transform='scaleX('+(s[0]/s[1])+')'}
+/* неподвижный кадр поверх всего. Если игра уже готова, вместо него сразу открывается она */
+function still(){if(!on||st===9)return;st=9;fl();$('bk').hidden=true;if(v){v.onerror=v.onended=null;try{v.pause()}catch(e){}}if(rel)return out();var e=$('be');last(e);e.onerror=free;if(e.getAttribute('src')&&e.complete&&e.naturalWidth)e.onload();else e.src=Z}
+/* последний кадр проявляется поверх видео, только потом видео снимается */
+function last(e){e.onload=function(){if(!on||st!==9&&st!==5)return;e.className='on';setTimeout(function(){if(on&&(st===9||st===5))free()},400)}}
+/* st 5: ролик досмотрен. Подпись только при готовой игре, до этого обычный индикатор */
+function ask(){$('bt').className='rd';$('bc').className='on';$('bc').textContent=T[6]}
+/* прогрев моделей ждёт конца ролика, потом идёт с прежними задержками */
+function fl(){var q=aq;aq=[];q.forEach(function(x){setTimeout(x[0],x[1])})}
+function out(){var f=rel;rel=null;if(f)f()}
+function free(){if(ac){ac.abort();ac=null}if(v){v.onerror=v.onplaying=v.onended=null;try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();v=null}if(url){URL.revokeObjectURL(url);url=''}}
+/* пускать ли ролик: сколько он качался бы со средней скоростью уже полученных файлов. До 0,35 с на ролик: сразу. До 1,2 с: когда скачаны все модели и сеть свободна. Дольше: не нужен */
+function men(){for(var k in F[0])if(/-man/.test(k)&&!got[k])return false;return true}
+function pull(){var s=sum(),d=Math.max(.05,performance.now()/1000-t0),m=men(),w=s[0]>250?VK*d/s[0]:9;if(w>.35&&!(m&&w<=1.2)){if(m||rel||d>8)still();return}
+st=2;tv=0;ac=new AbortController();fetch(V,{signal:ac.signal,priority:'low'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){ac=null;if(b.size<1e5)throw 0;if(on&&st===2)play(b.type==='video/mp4'?b:b.slice(0,b.size,'video/mp4'))}).catch(function(){ac=null;if(on&&st===2)still()})}
+function play(b){st=3;tv=0;pl=0;ct=-1;v=document.createElement('video');v.muted=v.defaultMuted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.tabIndex=-1;v.preload='auto';
+v.onplaying=function(){if(v&&st===3){v.className='on';$('bk').hidden=false}};v.onerror=still;v.onended=end;url=URL.createObjectURL(b);v.src=url;$('be').src=Z;$('bs').insertBefore(v,$('be'));go()}
+function go(){var p=v.play();if(p&&p.catch)p.catch(function(){if(on&&st===3&&!document.hidden)still()})}
+function end(){if(st!==3)return;st=5;fl();mark();$('bk').hidden=true;v.onerror=v.onended=null;var e=$('be');last(e);e.onerror=null;if(e.complete&&e.naturalWidth)e.onload();else if(e.complete)e.src=Z;if(rel)ask()}
+function skip(){if(!on||kind||!(first&&st<4||st===5))return false;mark();still();return true}
+/* сторож: 4 с на скачивание, 2,5 с без движения кадра, 9 с на весь показ, 1,2 с ожидания ролика, если игра уже готова. Считаются только свои тики, поэтому занятый поток не принимается за зависание */
+function tick(){if(document.hidden)return;if(rel&&st<3&&(gr+=.2)>1.2)return still();if(st===1)pull();else if(st===2){if((tv+=.2)>4)still()}else if(st===3&&v){if((pl+=.2)>9){mark();return still()}if(v.currentTime!==ct){ct=v.currentTime;tv=0}else if((tv+=.2)>2.5){if(ct>0)mark();still()}}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&on&&st===3&&v&&v.paused&&!v.ended){tv=0;go()}});
+/* touchend вместо click: срабатывает и при сдвинутом пальце, а отменённое касание не доходит до меню под экраном. click остаётся мыши и экранному диктору */
+$('bl').addEventListener('touchend',function(e){if(!e.target.closest('#blr,#blb')&&skip()&&e.cancelable)e.preventDefault()},{passive:false});
+$('bl').addEventListener('click',function(e){if(!e.target.closest('#blr,#blb'))skip()});
+addEventListener('keyup',function(){kd=''},true);
+addEventListener('keydown',function(e){if(e.repeat&&kd===e.code){e.preventDefault();e.stopImmediatePropagation();return}if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^(Enter|NumpadEnter|Space|Escape)$/.test(e.code)||(e.target.closest&&e.target.closest('#blr,#blb')))return;if(skip()){kd=e.code;e.preventDefault();e.stopImmediatePropagation()}},true);
+return{open:function(k){if(on)return;on=1;kind=k||0;t0=performance.now()/1000;st=0;rel=null;gr=0;$('be').className=$('bp').className='';$('bk').hidden=true;$('bt').className=$('bc').className='';bar();if(kind||!first){$('bs').className='z';return still()}
+var p=$('bp');p.onload=function(){if(!on)return;p.className='on';if(!st){st=1;tick()}};p.onerror=function(){if(on&&!st)still()};p.fetchPriority='high';p.src=A;
+clearInterval(tk);tk=setInterval(tick,200)},
+hold:function(f){if(rel)return true;if(!on||st!==5&&(!first||st<1||st>3))return false;rel=f;if(st===5)ask();else $('bt').className='rd';return true},
+busy:function(){return!!rel},
+after:function(f,ms){if(on&&!kind&&first&&st<4)aq.push([f,ms]);else setTimeout(f,ms)},
+close:function(){if(!on)return;on=0;st=0;rel=null;clearInterval(tk);$('bk').hidden=true;fl();free()}}})();
+function show(r,b,k){IN.open(k);again=r;back=b;once=null;D.classList.add('ld');app(true);$('blt').textContent=T[0];$('blr').hidden=true;$('blb').hidden=!b;clearTimeout(tm);tm=setTimeout(function(){fail(1)},20000)}
+function hide(){clearTimeout(tm);if(!IN.hold(done))done()}
+function done(){D.classList.remove('ld');app(false);IN.close()}
 function fail(slow,f){clearTimeout(tm);once=f||null;$('blt').textContent=T[slow?1:2];$('blr').hidden=false}
-$('blr').textContent=T[3];$('blb').textContent=T[4];$('blr').onclick=function(){var f=once||again;show(again,back);f()};$('blb').onclick=function(){hide();back()};show(again);
-return{show:show,hide:hide,fail:fail}})()</script>
+$('blr').textContent=T[3];$('blb').textContent=T[4];$('bk').textContent=T[5];$('blr').onclick=function(){var f=once||again;show(again,back);f()};$('blb').onclick=function(){hide();back()};show(again);
+return{show:show,hide:hide,fail:fail,busy:IN.busy,after:IN.after}})()</script>
 <div id="app" inert>
 
 <style>

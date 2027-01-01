@@ -780,7 +780,7 @@ let DPAT=null;function darkPat(){const t=document.createElement('canvas');t.widt
 const MAR={"plR":[0,0,824,568,412,284],"plB":[830,0,824,568,412,284],"arB1m":[1660,0,362,504,150,448],"fiB2":[0,574,350,486,144,494],"fiB1":[356,574,322,473,160,485],"trR1":[684,574,389,457,207,430],"trR5":[1079,574,348,456,161,432],"bridge":[1433,574,360,452,178,226],"arB1":[0,1066,326,444,176,382],"arB2":[1799,574,236,380,108,360],"arB2m":[332,1066,244,380,114,354],"cpR":[582,1066,608,376,304,188],"trR2":[1196,1066,294,376,136,372],"ruB1":[1496,1066,389,374,195,254],"arB3m":[0,1516,290,369,150,369],"cpB":[296,1516,608,368,304,184],"arR4m":[910,1516,236,366,132,346],"ruB2":[1152,1516,390,366,190,250],"arR1":[1548,1516,186,334,94,310],"arR2":[1740,1516,176,332,78,302],"arR4":[0,1891,224,322,112,336],"arB4":[230,1891,186,321,92,295],"arB4m":[422,1891,186,321,96,295],"rxR3":[614,1891,328,318,160,262],"arR2m":[948,1891,160,314,98,296],"arB3":[1114,1891,302,313,148,268],"fir1":[1422,1891,193,299,129,341],"arR3m":[1621,1891,245,293,112,268],"thB":[0,2219,358,289,180,211],"arR3":[364,2219,218,289,108,264],"rkR2":[588,2219,400,284,192,224],"rxR2":[994,2219,302,284,124,242],"rkR1":[1302,2219,398,276,210,218],"tkB":[1891,1066,129,263,66,322],"thR":[1706,2219,338,253,168,187],"fiB3":[0,2514,192,250,88,268],"twR":[198,2514,186,240,92,188],"twB":[390,2514,188,234,94,188],"tkR":[1922,1516,119,221,62,278],"cmpBr":[584,2514,458,210,228,172],"ruB3":[1872,1891,118,204,56,190],"coRm":[1048,2514,140,199,66,208],"cmpRr":[1194,2514,322,196,170,152],"tpR":[1522,2514,146,196,72,159],"fiB4":[1674,2514,115,193,71,212],"stB3":[1795,2514,114,193,52,175],"bkSL":[0,2770,1440,192,1588,-20],"bkSR":[0,2968,1440,192,-156,-20],"ruB4":[1446,2770,192,190,98,158],"bkNL":[0,3166,1440,184,1588,236],"bkNR":[0,3356,1440,184,-156,236],"stB5":[1644,2770,198,178,96,156],"coR":[1915,2514,70,174,30,192],"stB1":[1848,2770,186,174,92,140],"fnB":[1446,2968,245,174,120,84],"stB6":[1697,2968,190,170,100,144],"stB7":[1893,2968,82,165,40,143],"tpB":[1446,3166,122,165,60,135],"bkNO":[1574,3166,208,160,2108,220],"gr3":[1788,3166,158,158,70,130],"buG2":[1446,3356,163,154,80,138],"gr1":[1615,3356,166,150,78,114],"fnR":[1787,3356,217,150,107,72],"buR5":[0,3546,222,146,88,118],"bkSO":[228,3546,208,144,2108,-52],"rxR1":[442,3546,130,134,42,116],"gr6":[578,3546,174,134,82,106],"buR9":[758,3546,155,132,79,110],"buG3":[919,3546,170,126,86,140],"buR2":[1095,3546,158,122,78,102],"gr5":[1259,3546,166,122,82,94],"tcB_":[1952,3166,77,121,38,262],"tcB":[1431,3546,94,121,44,103],"gr2":[1531,3546,158,118,82,94],"gr4":[1695,3546,142,118,70,90],"tcR_":[1843,3546,74,117,36,258],"tcR":[1923,3546,102,117,48,91],"buR7":[0,3698,158,114,80,118],"buG1":[164,3698,150,114,74,120],"buR1":[320,3698,140,108,74,102],"buR3":[466,3698,180,100,98,96],"rbR":[652,3698,186,99,92,47],"cmpRs":[844,3698,106,98,48,84],"buG6":[956,3698,186,98,100,144],"rbB":[1148,3698,188,93,94,47],"buG4":[1342,3698,138,92,72,108],"stB2":[1486,3698,122,90,56,80],"bone":[1614,3698,162,82,84,78],"fl":[1991,2514,57,80,28,72],"buG5":[1782,3698,120,78,64,104],"ly1":[1908,3698,112,68,50,30],"boneR":[0,3818,126,66,68,64],"sk3":[132,3818,84,50,38,50],"leaf":[1981,2968,60,48,28,42],"mu1":[222,3818,62,48,32,42],"sk2":[290,3818,98,46,54,52],"mu2":[394,3818,58,44,32,38],"ly3":[458,3818,77,42,29,21],"sk1":[541,3818,96,42,48,50],"ly2":[643,3818,53,30,24,16]},mapOn=()=>!!ART.cnt1&&!!ART.cnt2,mapRas=re=>{for(const[k,n]of[['cnt1',1],['cnt2',2]])if(!ART[k]&&(re||!mapRas[k])){mapRas[k]=1;artLoad(k,'art-contest-'+n+'.webp',mapGo,()=>{mapRas[k]=0;if(mapW)LD.fail()})}};
 /* Вход в состязание: пока нет обеих картинок карты, матч не создаётся. Экран загрузки снимается в том же кадре, где карта уже нарисована, время матча ещё 0 */
 let mapW=null;function mapGo(){if(!mapW||!mapOn())return;const g=mapW;mapW=null;g();requestAnimationFrame(LD.hide)}
-function mapWait(g){mapRas();if(mapOn())return g();wake();mapW=g;LD.show(()=>mapRas(1),()=>{mapW=null})}
+function mapWait(g){mapRas();if(mapOn())return g();wake();mapW=g;LD.show(()=>mapRas(1),()=>{mapW=null},2)}
 /* Куски большого листа для показа на экране: каждый вырезается один раз и освобождается при выходе из «Состязания» */
 const MSI=new Map(),mSc=n=>{if(MSI.im!==ART.cnt1)mSf();let o=MSI.get(n);if(!o){const a=MAR[n];o=document.createElement('canvas');o.width=a[2];o.height=a[3];o.getContext('2d').drawImage(ART.cnt1,a[0],a[1],a[2],a[3],0,0,a[2],a[3]);MSI.set(n,o)}return o},mSf=()=>{for(const o of MSI.values())o.width=o.height=0;MSI.clear();MSI.im=ART.cnt1};
 function mS(q,n,x,y,k=1,fl=1){const a=MAR[n],s=.5*k;if(q===c){const o=mSc(n);if(fl<0){q.save();q.translate(x,y);q.scale(-1,1);q.drawImage(o,-a[4]*s,-a[5]*s,a[2]*s,a[3]*s);q.restore()}else q.drawImage(o,x-a[4]*s,y-a[5]*s,a[2]*s,a[3]*s);return}if(fl<0){q.save();q.translate(x,y);q.scale(-1,1);q.drawImage(ART.cnt1,a[0],a[1],a[2],a[3],-a[4]*s,-a[5]*s,a[2]*s,a[3]*s);q.restore()}else q.drawImage(ART.cnt1,a[0],a[1],a[2],a[3],x-a[4]*s,y-a[5]*s,a[2]*s,a[3]*s)}
@@ -1156,7 +1156,7 @@ artLoad('floor1','art-floor-1.webp');
 const FL2={f:'#73545b',f2:'#6d4f59',l:'#5c414b',w:'#43333c',face:'#6b5560'},FLK=[['floor2','art-floor-2-A.webp'],['walls2','art-walls-2-A2.webp'],['doors2','art-doors-2-A.webp'],['pillar2','art-pillar-2-A.webp'],['torch2','art-torch-2-A.webp'],['decor2','art-decor-2-A2-1.webp'],['chest2','art-chest-2-A.webp'],['crate2','art-crate-2-A.webp'],['trap2','art-trap-2-A2.webp'],['doorsB','art-doors-1.webp'],['doorsN','art-doors-1-north.webp']],floL=(k,f)=>{floRas[k]=1;const o=(artLoad.q||{})[k];artLoad(k,f,floGo,()=>{floRas[k]=0;floGo()});if(o)o.src=''},floRas=re=>{for(const[k,f]of FLK)if(!ART[k]&&(re||!floRas[k]))floL(k,f)};
 /* Вход в грот из меню или песочницы ждёт пол, стены, двери, колонну, факел, декор, сундук, ящик и ловушку, чтобы не показать прежние. При ошибке загрузки вход открывается с тонами FL2 */
 let floW=null;function floGo(){if(FLK.some(([k])=>!ART[k]&&floRas[k]))return;const g=floW;floW=null;if(g)g()}
-function floWait(s,g,ld){if(s%4!==1||FLK.every(([k])=>ART[k]))return g();floW=g;if(ld){wake();LD.show(()=>floRas(1),()=>{floW=null});floW=()=>{g();requestAnimationFrame(LD.hide)}}floRas()}
+function floWait(s,g,ld){if(s%4!==1||FLK.every(([k])=>ART[k]))return g();floW=g;if(ld){wake();LD.show(()=>floRas(1),()=>{floW=null},1);floW=()=>{g();requestAnimationFrame(LD.hide)}}floRas()}
 artLoad('wall1','art-wall-1.webp');
 artLoad('walls1','art-walls-1.webp');
 artLoad('torch1','art-torch-1.webp');
@@ -1508,7 +1508,7 @@ const arcGL=()=>!arBad&&!(ARA&&ARK>90&&ARW>14&&ART.archer)&&manOk(),arcRas=()=>{
 if(!arcGL())arcRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();arcRas()}}
 const arcTry=f=>{try{f();return 1}catch(e){arBad=true;arcRas();return 0}};
 // первый показ готовится в меню, чтобы в комнате не было заминки
-setTimeout(()=>{if(arcGL())arcTry(()=>{AMn.warm(BMn);const s=AMn.mk(),M=new Float32Array(AMn.N*12);AMn.tick(s,{x:0,y:0,a:0,st:0,t:1,n:0},0);AMn.solve(AMn.pose(s),M);AMn.render(BMn,[{M,bend:0,wide:0,fl:0}],2);ARG++})},900);
+LD.after(()=>{if(arcGL())arcTry(()=>{AMn.warm(BMn);const s=AMn.mk(),M=new Float32Array(AMn.N*12);AMn.tick(s,{x:0,y:0,a:0,st:0,t:1,n:0},0);AMn.solve(AMn.pose(s),M);AMn.render(BMn,[{M,bend:0,wide:0,fl:0}],2);ARG++})},900);
 const arcS=e=>{if(e.k!=='archer')return null;const s=ARS.get(nV(e));return s&&s.on===ART0?s:null};
 // запасные кадры: 16 направлений по 13: стойка, 6 шагов, рука у колчана, стрела на тетиве, полнатяжения, натяг, выстрел, возврат
 function arcAlt(s,e,dt){const sp=s.x==null||!dt?0:hyp(e.x-s.x,e.y-s.y)/dt,n=e.n||0;s.x=e.x;s.y=e.y;if(s.n!=null&&s.n!==n)s.rl=0;s.n=n;s.rl=(s.rl??9)+dt;s.v=(s.v||0)+(sp-(s.v||0))*(1-Math.exp(-14*dt));s.ph=((s.ph||0)+dt/.5)%1;
@@ -1533,7 +1533,7 @@ const BOn=window.BomberMan,BOS=new WeakMap(),BOF=[2.2,698,536,63,99,31,64,-13.3,
 const bomGL=()=>!boBad&&!(ARA&&BOK>90&&BOW+(ARL.length&&arcGL()?ARW:0)>14&&ART.bomber)&&manOk(),bomRas=()=>{if(bomRas.d)return;bomRas.d=1;artLoad('bomber','art-bomber-man.webp')};
 if(!bomGL())bomRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();bomRas()}}
 const bomTry=f=>{try{f();return 1}catch(e){boBad=true;bomRas();return 0}};
-setTimeout(()=>{if(bomGL())bomTry(()=>{BOn.warm(BMn);const s=BOn.mk(),M=new Float32Array(BOn.N*12);BOn.tick(s,{x:0,y:0,a:0,st:0,t:1,ph:0},0);BOn.solve(BOn.pose(s),M);BOn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1100);
+LD.after(()=>{if(bomGL())bomTry(()=>{BOn.warm(BMn);const s=BOn.mk(),M=new Float32Array(BOn.N*12);BOn.tick(s,{x:0,y:0,a:0,st:0,t:1,ph:0},0);BOn.solve(BOn.pose(s),M);BOn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1100);
 const bomS=e=>{if(e.k!=='bomber')return null;const s=BOS.get(e);return s&&s.on===BOT?s:null};
 // показные случайные числа: от номера, не из игры
 const bomH=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)};
@@ -1578,7 +1578,7 @@ const KIn=window.KingMan,KIS=new WeakMap(),KIF=[1.2,1358,731,132,135,67,117,1331
 const kinGL=()=>!kiBad&&!(ARA&&KIK>90&&KIW+(ARL.length&&arcGL()?ARW:0)+(BOL.length&&bomGL()?BOW:0)>14&&ART.king)&&manOk(),kinRas=()=>{if(kinRas.d)return;kinRas.d=1;artLoad('king','art-king-man.webp')};
 if(!kinGL())kinRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();kinRas()}}
 const kinTry=f=>{try{f();return 1}catch(e){kiBad=true;kinRas();return 0}};
-setTimeout(()=>{if(kinGL())kinTry(()=>{KIn.warm(BMn);const s=KIn.mk();KIn.tick(s,{x:0,y:0,a:0,ph:0},0);KIn.render(BMn,KIn.pose(s),2);ARG++})},1300);
+LD.after(()=>{if(kinGL())kinTry(()=>{KIn.warm(BMn);const s=KIn.mk();KIn.tick(s,{x:0,y:0,a:0,ph:0},0);KIn.render(BMn,KIn.pose(s),2);ARG++})},1300);
 const kinS=e=>{if(e.k!=='boss'||e.b!==0)return null;const s=KIS.get(e);return s&&s.on===KIT?s:null},kinH=i=>{const v=Math.sin(i*91.7+4.1)*43758.5453;return v-Math.floor(v)};
 // запасные кадры: 16 направлений по 16: 7 поз обычных, 7 в ярости, две лужи. Кадр сжимается и наклоняется теми же пружинами
 const KIB=[1,.79,1.24,.66,.93,.97,1.03,.1];
@@ -1618,7 +1618,7 @@ const OAn=window.BoarMan,OAS=new WeakMap(),OAF=[2,0,461,122,88,59,53,231,637,119
 const boaGL=()=>!oaBad&&!(ARA&&OAK>90&&OAW+(ARL.length&&arcGL()?ARW:0)+(BOL.length&&bomGL()?BOW:0)+(KIL.length&&kinGL()?KIW:0)>14&&ART.boar)&&manOk(),boaRas=()=>{if(boaRas.d)return;boaRas.d=1;artLoad('boar','art-boar-man.webp')};
 if(!boaGL())boaRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();boaRas()}}
 const boaTry=f=>{try{f();return 1}catch(e){oaBad=true;boaRas();return 0}};
-setTimeout(()=>{if(boaGL())boaTry(()=>{OAn.warm(BMn);const s=OAn.mk(),M=new Float32Array(OAn.PART.N*12);OAn.tick(s,{x:0,y:0,a:0,st:0,t:1,r:20},0);OAn.solve(OAn.pose(s),M);OAn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1500);
+LD.after(()=>{if(boaGL())boaTry(()=>{OAn.warm(BMn);const s=OAn.mk(),M=new Float32Array(OAn.PART.N*12);OAn.tick(s,{x:0,y:0,a:0,st:0,t:1,r:20},0);OAn.solve(OAn.pose(s),M);OAn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1500);
 const boaS=e=>{if(e.k!=='boar')return null;const s=OAS.get(nV(e));return s&&s.on===OAT?s:null},boaH=i=>{const v=Math.sin(i*113.3+7.9)*43758.5453;return v-Math.floor(v)};
 // запасные кадры: 16 направлений по 22: стойка, 8 шагов, замах 3, галоп 6, торможение, оглушение, удар, гибель
 function boaAlt(s,e,dt,d){const v=s.x==null||!dt?0:hyp(e.x-s.x,e.y-s.y)/dt;s.x=e.x;s.y=e.y;s.v=(s.v||0)+(v-(s.v||0))*(1-Math.exp(-14*dt));s.tm=(s.tm||0)+dt;if(e.st!==s.st){s.st=e.st;s.t0=0;s.sn=e.st===3&&e.t>.47;if(e.st===2)s.ph=0}s.t0+=dt;
@@ -1654,7 +1654,7 @@ const SMn=window.ShamMan,SMS=new WeakMap(),SMF=[2,144,817,59,106,27,69,1.4,-25.3
 const smaGL=()=>!smBad&&!(ARA&&SMK>90&&SMW+(ARL.length&&arcGL()?ARW:0)+(BOL.length&&bomGL()?BOW:0)+(KIL.length&&kinGL()?KIW:0)+(OAL.length&&boaGL()?OAW:0)>14&&ART.sham)&&manOk(),smaRas=()=>{if(smaRas.d)return;smaRas.d=1;artLoad('sham','art-shaman-man.webp')};
 if(!smaGL())smaRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();smaRas()}}
 const smaTry=f=>{try{f();return 1}catch(e){smBad=true;smaRas();return 0}};
-setTimeout(()=>{if(smaGL())smaTry(()=>{SMn.warm(BMn);const s=SMn.mk(),M=new Float32Array((SMn.PART.N+1)*12);SMn.tick(s,{x:0,y:0,a:0,st:0,t:1,n:0,r:16},0);SMn.solve(SMn.pose(s),M);SMn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1700);
+LD.after(()=>{if(smaGL())smaTry(()=>{SMn.warm(BMn);const s=SMn.mk(),M=new Float32Array((SMn.PART.N+1)*12);SMn.tick(s,{x:0,y:0,a:0,st:0,t:1,n:0,r:16},0);SMn.solve(SMn.pose(s),M);SMn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1700);
 const smaS=e=>{if(e.k!=='shaman')return null;const s=SMS.get(nV(e));return s&&s.on===SMT?s:null},smaH=i=>{const v=Math.sin(i*91.7+3.1)*43758.5453;return v-Math.floor(v)};
 // запасные кадры: 16 направлений по 22: стойка, шаг влево 4, шаг вправо 4, отход 4, замах веера 2, веер, замах круга 2, круг, оглушение, удар, гибель
 function smaAlt(s,e,dt,d){const v=s.x==null||!dt?0:hyp(e.x-s.x,e.y-s.y)/dt;if(dt&&v>3)s.dr=Math.atan2(e.y-s.y,e.x-s.x);s.x=e.x;s.y=e.y;s.v=(s.v||0)+(v-(s.v||0))*(1-Math.exp(-14*dt));s.tm=(s.tm||0)+dt;s.rl=(s.rl??9)+dt;if(e.st!==s.st){if(s.st===1&&d==null){s.rl=0;s.rk=s.kd;if(s.rk)smaDust(e,0,-12,3)}s.st=e.st}if(e.st===1)s.kd=e.n%2;
@@ -1690,7 +1690,7 @@ const TEn=window.TotemMan,TES=new WeakMap(),TEF=[3,295,379,66,24,33,-5,361,379,3
 const temGL=()=>!teBad&&!(ARA&&TEK>90&&TEW+(ARL.length&&arcGL()?ARW:0)+(BOL.length&&bomGL()?BOW:0)+(KIL.length&&kinGL()?KIW:0)+(OAL.length&&boaGL()?OAW:0)+(SML.length&&smaGL()?SMW:0)>14&&ART.totem)&&manOk(),temRas=()=>{if(temRas.d)return;temRas.d=1;artLoad('totem','art-totem-man.webp')};
 if(!temGL())temRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();temRas()}}
 const temTry=f=>{try{f();return 1}catch(e){teBad=true;temRas();return 0}};
-setTimeout(()=>{if(temGL())temTry(()=>{TEn.warm(BMn);const s=TEn.mk(),M=new Float32Array(TEn.P.N*12);TEn.tick(s,{x:0,y:0,a:0,st:0,t:1,n:0,q:0,r:19},0);TEn.solve(s,M);TEn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1900);
+LD.after(()=>{if(temGL())temTry(()=>{TEn.warm(BMn);const s=TEn.mk(),M=new Float32Array(TEn.P.N*12);TEn.tick(s,{x:0,y:0,a:0,st:0,t:1,n:0,q:0,r:19},0);TEn.solve(s,M);TEn.render(BMn,[{M,wide:0,fl:0}],2);ARG++})},1900);
 const temS=e=>{if(e.k!=='totem')return null;const s=TES.get(e);return s&&s.on===TET?s:null},temH=i=>{const v=Math.sin(i*91.7+3.1)*43758.5453;return v-Math.floor(v)};
 // запасные кадры собираются слоями: основание, барабан (12 поворотов), голова (7 поворотов), камешки; в покое и в заряде. Для гибели 3 общих кадра
 function temAlt(s,e,dt,d){const m=1-Math.exp(-9*dt),c=e.st===1?1:e.t<.5?1-Math.max(0,e.t)*2:0;s.ch=(s.ch||0)+(c-(s.ch||0))*(1-Math.exp(-(c?26:9)*dt));s.tm=(s.tm||0)+dt;s.fl=(s.fl||0)*Math.exp(-11*dt);const n=e.n||0;if(n>(s.n??n)+1e-9||e.st===1&&s.st===0&&n>.1)s.fl=1;s.n=n;
@@ -1736,7 +1736,7 @@ const slmPk=()=>G&&!G.moba&&G.stage%4===1,slmIm=()=>slmPk()?ART.slimep:ART.slime
 const slmGL=()=>!szBad&&!(ARA&&SZK>60&&slmSum()>14&&slmIm())&&manOk(),slmRas=()=>{if(slmRas.d)return;slmRas.d=1;artLoad('slimeb','art-slime-man.webp');artLoad('slimep','art-slime-2-A.webp')};
 if(!slmGL())slmRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();slmRas()}}
 const slmTry=f=>{try{f();return 1}catch(e){szBad=true;slmRas();return 0}};
-setTimeout(()=>{if(slmGL())slmTry(()=>{SZn.warm(BMn);const s=SZn.mk();SZn.tick(s,{x:0,y:0,a:0,ph:0},0);SZn.render(BMn,[{u:SZn.lower(SZn.pose(s))}],2);ARG++})},2100);
+LD.after(()=>{if(slmGL())slmTry(()=>{SZn.warm(BMn);const s=SZn.mk();SZn.tick(s,{x:0,y:0,a:0,ph:0},0);SZn.render(BMn,[{u:SZn.lower(SZn.pose(s))}],2);ARG++})},2100);
 const slmOn=()=>G.stage%4===0||slmPk(),slmS=e=>{if(e.k!=='slime')return null;const s=SZS.get(nV(e));return s&&s.on===SZT?s:null},slmH=i=>{const v=Math.sin(i*91.7+5.3)*43758.5453;return v-Math.floor(v)};
 // запасные кадры: 16 направлений по 6 (подтянулся, покой, край вперёд, замах, рывок, удар) и три общих кадра гибели. Кадр сжимается и наклоняется теми же пружинами
 const SZB=[1.08,1,.86,.76,.9,.92,.72,.42,.3],slmMk=()=>({ev:[],T:{x:0},lx:{x:0},ln:{x:0},hk:0,g:0,ph:0,v:0,al:1,ar:{x:0},x:null,fl:0});
@@ -1769,7 +1769,7 @@ const CRn=window.CreepMan,CRS=new WeakMap(),CRF=[1.6,416,70,37,59,14,37,655,532,
 let CRL=[],CRC=[],CRR=null,CRT=0,CRW=0,CRK=0,CRN=0,CRZ=0,crBad=!CRn;
 const crpGL=()=>!crBad&&!(ARA&&CRK>60&&(CRW>14||CRW+slmSum()>24)&&ART.creepm)&&manOk(),crpRas=()=>{if(crpRas.d)return;crpRas.d=1;artLoad('creepm','art-creep-man.webp')};
 if(!crpGL())crpRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();crpRas()}}
-setTimeout(()=>{if(crpGL())try{CRn.warm(BMn);const M=new Float32Array(CRn.N*12),L=[0,1].map(T=>{const s=CRn.mk(T);CRn.tick(s,{x:0,y:0,a:0,st:0,p:0,rl:9},0);CRn.solve(T,CRn.pose(s),M);return{T,team:0,M:M.slice(),fl:0,cast:0}});CRn.render(BMn,L,2);ARG++}catch(e){crBad=true;crpRas()}},1300);
+LD.after(()=>{if(crpGL())try{CRn.warm(BMn);const M=new Float32Array(CRn.N*12),L=[0,1].map(T=>{const s=CRn.mk(T);CRn.tick(s,{x:0,y:0,a:0,st:0,p:0,rl:9},0);CRn.solve(T,CRn.pose(s),M);return{T,team:0,M:M.slice(),fl:0,cast:0}});CRn.render(BMn,L,2);ARG++}catch(e){crBad=true;crpRas()}},1300);
 const crpS=u=>{const s=CRS.get(u);return s&&s.on===CRT?s:null},crpQ=a=>((Math.round(a/(TAU/16))%16)+16)%16;
 // контур цели для удара мечом, единицы игры от её места: прямоугольники [полуширина, верх, низ] со скруглением r, чуть внутри настоящего рисунка. Правила о нём не знают
 const CRB={cm:[[0,-14,3,4]],slime:[[8,2,8,7]],boar:[[0,-9,2,7]],shaman:[[0,-18,4,8]],archer:[[0,-15,4,4]],hero:[[0,-18,4,5]],grox:[[0,-18,0,4.5]],tw:[[34,-7,5,8],[20,-60,6,7]],th:[[70,-6,3,8],[56,-60,2,8]]};CRB.cr=CRB.cm;
@@ -1836,7 +1836,7 @@ const MIn=window.MiraMan,MIS=new WeakMap(),MIP=new WeakMap(),MIX={},MIF=[2.1,137
 const mirGL=()=>!miBad&&!(ARA&&MIK>60&&(MIW>14||MIW+slmSum()>24)&&ART.miram)&&manOk(),mirRas=()=>{if(mirRas.d)return;mirRas.d=1;artLoad('miram','art-mira-man.webp',()=>{if(!$('hsel').hidden)hselUI();coopUI()})},mirOn=()=>mirGL()||!!ART.miram;
 if(!mirGL())mirRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();mirRas()}}
 const mirTry=f=>{try{return f()}catch(e){miBad=true;mirRas();return null}};
-setTimeout(()=>{if(mirGL())mirTry(()=>{MIn.warm(BMn);const s=MIn.mk();MIn.tick(s,{x:0,y:0},0,0);MIn.render(BMn,MIn.pose(s),{},2);ARG++})},1500);
+LD.after(()=>{if(mirGL())mirTry(()=>{MIn.warm(BMn);const s=MIn.mk();MIn.tick(s,{x:0,y:0},0,0);MIn.render(BMn,MIn.pose(s),{},2);ARG++})},1500);
 // подсказки показа: бросок, перенос за спину, сияние при «Ударе милосердия». Игру не читают и не меняют
 const mirCue=(e,n)=>{if(sim)return;const s=MIS.get(e);if(s)(s.m.cue??=[]).push(n)};
 const mirNew=()=>({m:MIn?MIn.mk():{},a:{},t:null,n:0});
@@ -1891,7 +1891,7 @@ const GRn=window.GroxMan,GRS=new WeakMap(),GRP=new WeakMap(),GRX={},GRF=[1.8,473
 const grxGL=()=>!grBad&&!(ARA&&GRK>60&&(GRW>14||GRW+MIW+slmSum()>24)&&ART.groxm)&&manOk(),grxRas=()=>{if(grxRas.d)return;grxRas.d=1;artLoad('groxm','art-grox-man.webp',()=>{if(!$('hsel').hidden)hselUI();coopUI()})},grxOn=()=>grxGL()||!!ART.groxm;
 if(!grxGL())grxRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();grxRas()}}
 const grxTry=f=>{try{return f()}catch(e){grBad=true;grxRas();return null}};
-setTimeout(()=>{if(grxGL())grxTry(()=>{GRn.warm(BMn);const s=GRn.mk();GRn.tick(s,{x:0,y:0},0,0);GRn.render(BMn,GRn.pose(s),{},2);ARG++})},1900);
+LD.after(()=>{if(grxGL())grxTry(()=>{GRn.warm(BMn);const s=GRn.mk();GRn.tick(s,{x:0,y:0},0,0);GRn.render(BMn,GRn.pose(s),{},2);ARG++})},1900);
 const grxNew=()=>({m:GRn?GRn.mk():{},a:{},t:null,n:0,rg:0});
 // подсказки показа: «Открытые раны», вход и выход «Вселения». Игру не читают и не меняют
 const grxCue=(e,n)=>{if(sim)return;let s=GRS.get(e);if(!s)GRS.set(e,s=grxNew());(s.m.cue??=[]).push(n);s.a.cue=n};
@@ -1951,7 +1951,7 @@ const MTn=window.MatronMan,MTZ=new WeakMap(),MTF=[1.2,1012,471,139,144,72,131,14
 const mtrSum=()=>MTW+(ARL.length&&arcGL()?ARW:0)+(BOL.length&&bomGL()?BOW:0)+(OAL.length&&boaGL()?OAW:0)+(SML.length&&smaGL()?SMW:0)+(TEL.length&&temGL()?TEW:0),mtrGL=()=>!mtBad&&!(ARA&&MTK>60&&mtrSum()>14&&ART.matron)&&manOk(),mtrRas=()=>{if(mtrRas.d)return;mtrRas.d=1;artLoad('matron','art-matron-man.webp')};
 if(!mtrGL())mtrRas();else{const l=BMn.ok.lost;BMn.ok.lost=()=>{l&&l();mtrRas()}}
 const mtrTry=f=>{try{f();return 1}catch(e){mtBad=true;mtrRas();return 0}};
-setTimeout(()=>{if(mtrGL())mtrTry(()=>{MTn.warm(BMn);const s=MTn.mk();MTn.tick(s,{x:0,y:0,a:0,ph:0,t:1},0);MTn.render(BMn,MTn.pose(s),2);ARG++})},2300);
+LD.after(()=>{if(mtrGL())mtrTry(()=>{MTn.warm(BMn);const s=MTn.mk();MTn.tick(s,{x:0,y:0,a:0,ph:0,t:1},0);MTn.render(BMn,MTn.pose(s),2);ARG++})},2300);
 const mtrS=e=>{if(e.k!=='boss'||e.b!==1)return null;const s=MTZ.get(e);return s&&s.on===MTI?s:null},mtrH=i=>{const v=Math.sin(i*91.7+4.1)*43758.5453;return v-Math.floor(v)};
 // запасные кадры: 16 направлений по 19 поз. Кадр дышит и наклоняется теми же пружинами. Без matron-man.js позы меняются по срокам врага
 const mtrMk=()=>({yw:0,c:0,g:0,scale:1,al:1,x:0,y:0,sq:{x:0},bx:{x:0},lx:{x:0},tm:0,ev:[]});
@@ -2397,7 +2397,7 @@ function sceneA(now){const s=$('scene'),{w,h}=ML;if(!w)return;const W=Math.round
  // тень у ног
  q.save();q.translate(cx,gy);q.scale(z,z*.36);for(const[r,a]of[[m.r*1.6,.55],[m.r*1.05,.7]]){const g=q.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(2,8,10,${a})`);g.addColorStop(.55,`rgba(2,8,10,${a*.7})`);g.addColorStop(1,'rgba(2,8,10,0)');q.fillStyle=g;q.beginPath();q.arc(0,0,r,0,TAU);q.fill()}q.restore();
  q.save();q.translate(cx,gy-14*z);q.scale(z,z);q.lineJoin='round';if(hh==='bran')menuBran(q,A,dt,CALM?0:T);else if(hh==='mira'&&mirOn())menuMira(q,A,CALM?0:dt);else if(hh==='grox'&&grxOn())menuGrox(q,A,CALM?0:dt);else if(hh==='grox'||hh==='gurt')menuFlat(q,hh,m.f+A+(hh==='grox'?.11:0),CALM?0:T);else hero(q,0,0,.35,{h:hh,amp:0,walk:0,t:T,ns:1});q.restore()}
-function drawScene(){cancelAnimationFrame(scRaf);scT0=MT.n=performance.now();const mh=mHero();if(MT.h!==mh){MT.h=mh;MT.s=null;MT.a=0}menuLay();EMB=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),v:.03+Math.random()*.07,r:1+Math.random()*2.6,p:Math.random()*6}));$('mhn').textContent=HEROES[mh].name;const f=t=>{if($('menu').hidden)return;if(MA.on){sceneA(t);MA.dr++}scRaf=requestAnimationFrame(f)};scRaf=requestAnimationFrame(f)}
+function drawScene(){cancelAnimationFrame(scRaf);scT0=MT.n=performance.now();const mh=mHero();if(MT.h!==mh){MT.h=mh;MT.s=null;MT.a=0}menuLay();EMB=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),v:.03+Math.random()*.07,r:1+Math.random()*2.6,p:Math.random()*6}));$('mhn').textContent=HEROES[mh].name;const f=t=>{if($('menu').hidden)return;if(MA.on){if(!LD.busy()){sceneA(t);MA.dr++}}scRaf=requestAnimationFrame(f)};scRaf=requestAnimationFrame(f)}
 function sceneF(now){const s=$('scene'),w=s.clientWidth,h=s.clientHeight;if(!w)return;if(s.width!==Math.round(w*dpr)||s.height!==Math.round(h*dpr)){s.width=w*dpr;s.height=h*dpr}const q=s.getContext('2d');q.setTransform(dpr,0,0,dpr,0,0);q.lineJoin='round';const T=(now-scT0)/1000,[c1,c2,c3]=MSC[mHero()],cx=w/2,gy=h-142,k=Math.min(h/360,w/640);
  let g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,c3);g.addColorStop(.62,c2);g.addColorStop(1,'#0b070c');q.fillStyle=g;q.fillRect(0,0,w,h);
  q.save();q.translate(cx,gy-120*k);q.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i/14*TAU+T*.05;q.rotate(TAU/14);q.beginPath();q.moveTo(0,0);q.lineTo(Math.max(w,h)*1.2,-34*k);q.lineTo(Math.max(w,h)*1.2,34*k);q.closePath();q.fillStyle=c1+(i%2?'0d':'16');q.fill()}q.restore();
